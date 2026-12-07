@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { COMPANY_CONTACT } from '../data/sibontaData';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
+import { trackEvent } from '../lib/analytics';
 
 const MESSAGE = 'Hello SIBONTA Finance Ltd, I would like to ask about your services.';
 const HREF = `https://wa.me/${COMPANY_CONTACT.whatsapp}?text=${encodeURIComponent(MESSAGE)}`;
@@ -14,6 +15,7 @@ export function WhatsAppButton() {
   return (
     <motion.a
       href={HREF}
+      onClick={() => trackEvent('WhatsApp clicked', { place: 'floating button' })}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with SIBONTA Finance Ltd on WhatsApp (opens WhatsApp)"

@@ -4,6 +4,7 @@ import { CheckCircle2, AlertCircle, Mail, MapPin, Phone } from 'lucide-react';
 import { COMPANY_CONTACT, FINANCIAL_SERVICES } from '../data/sibontaData';
 import { validatePhone } from '../lib/validators';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
+import { trackEvent } from '../lib/analytics';
 
 
 interface ContactMethod {
@@ -145,6 +146,7 @@ export function ConsultationForm({
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !body.ok) throw new Error(body.error || `Request failed (${res.status})`);
       setSubmittedRef(referenceCode);
+      trackEvent('Enquiry sent');
     } catch {
       setSendError(
         `We couldn't send your enquiry. Please check your connection and try again, or call ${COMPANY_CONTACT.phone}.`,
@@ -189,6 +191,7 @@ export function ConsultationForm({
                     <a
                       href={href}
                       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      onClick={Icon === WhatsAppIcon ? () => trackEvent('WhatsApp clicked', { place: 'contact section' }) : undefined}
                       className="group flex items-center gap-3 h-full p-3.5 rounded-xl bg-[#FFFDF7] border border-slate-200 hover:border-[#082E43]/40 hover:shadow-md hover:shadow-[#082E43]/5 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082E43]"
                     >
                       <span className={`flex items-center justify-center w-10 h-10 rounded-lg shrink-0 ${tile}`}>

@@ -20,6 +20,7 @@ import {
 } from './schema';
 import { COMPANY_EMAIL, COMPANY_PHONE, submitLoanApplication } from './submit';
 import { loadRwandaLocations } from '../../lib/rwandaLocations';
+import { trackEvent } from '../../lib/analytics';
 
 /** Progress is kept only for this browser tab (cleared when the tab closes or on submit). */
 const DRAFT_KEY = 'sibonta-loan-application-draft';
@@ -112,6 +113,11 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
   const isLast = index === steps.length - 1;
   const fields = onStart ? [AMOUNT_FIELD] : visibleFields(step, data);
 
+  // Statistics: count each time the loan form is opened.
+  useEffect(() => {
+    if (open) trackEvent('Loan form opened');
+  }, [open]);
+
   // Pre-select the product chosen elsewhere on the site.
   useEffect(() => {
     if (open && initialProduct) {
@@ -175,6 +181,7 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
     }
     const chosen = formTypeFor(amountDigits);
     const date = today();
+    trackEvent('Loan application started', { form: chosen });
     setErrors({});
     setData((d) => ({
       ...d,
@@ -225,11 +232,13 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
       );
       setReference(ref);
       setStatus('success');
+      trackEvent('Loan application submitted', { form: formType ?? 'full' });
       clearDraft();
       goToTop();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong.');
       setStatus('error');
+      trackEvent('Loan application failed', { form: formType ?? 'full' });
     }
   };
 
