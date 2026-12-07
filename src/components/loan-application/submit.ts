@@ -1,5 +1,5 @@
 import { COMPANY_CONTACT } from '../../data/sibontaData';
-import { TEST_MODE } from '../../lib/testMode';
+import { TEST_MODE, showCheckResult } from '../../lib/testMode';
 
 /**
  * Sends a completed loan application to our Vercel function (/api/loan-application),
@@ -27,6 +27,7 @@ export async function submitLoanApplication(
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ reference, answers, applicantName, applicantEmail, website, formType, lang, ...humanCheck, ...(TEST_MODE && { test: true }) }),
   });
+  showCheckResult(res);
 
   let body: { ok?: boolean; error?: string } = {};
   try {

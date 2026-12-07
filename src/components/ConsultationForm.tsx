@@ -7,7 +7,7 @@ import { WhatsAppIcon } from './icons/WhatsAppIcon';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackEvent } from '../lib/analytics';
 import { HumanCheck, type HumanCheckHandle } from './HumanCheck';
-import { TEST_MODE } from '../lib/testMode';
+import { TEST_MODE, showCheckResult } from '../lib/testMode';
 
 
 interface ContactMethod {
@@ -155,6 +155,7 @@ export function ConsultationForm({
           ...(TEST_MODE && { test: true }),
         }),
       });
+      showCheckResult(res);
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !body.ok) throw new Error(body.error || `Request failed (${res.status})`);
       setSubmittedRef(referenceCode);
