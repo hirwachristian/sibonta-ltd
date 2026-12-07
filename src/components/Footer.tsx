@@ -157,8 +157,8 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-[#C9DFEA]/75">
+        {/* Bottom bar (extra space below on phones/tablets so the WhatsApp button never covers it) */}
+        <div className="pt-6 pb-20 lg:pb-0 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-[#C9DFEA]/75">
           <p>© {new Date().getFullYear()} SIBONTA Finance Ltd. All rights reserved.</p>
           <p className="md:text-right max-w-xl">
             All credit is subject to affordability assessment and applicable lending requirements.

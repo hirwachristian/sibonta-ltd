@@ -10,6 +10,7 @@ import { TargetCustomersSection } from './components/TargetCustomersSection';
 import { FaqDialog } from './components/FaqDialog';
 import { ConsultationForm } from './components/ConsultationForm';
 import { Footer } from './components/Footer';
+import { WhatsAppButton } from './components/WhatsAppButton';
 import { SHOW_LOAN_PLANNER } from './config/features';
 import { AboutSection } from './components/AboutSection';
 import { LoanApplication } from './components/loan-application/LoanApplication';
@@ -149,6 +150,8 @@ export default function App() {
       </main>
 
       <Footer onOpenFaq={openFaq} onApplyForLoan={() => openLoanApplication()} />
+
+      <WhatsAppButton />
 
       <FaqDialog open={faqOpen} onClose={closeFaq} />
 
