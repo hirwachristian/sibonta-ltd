@@ -14,6 +14,12 @@ import {
 } from './_lib/brevo.js';
 import { HUMAN_CHECK_ERROR, checkHuman } from './_lib/humanCheck.js';
 
+/** Adds the bot-check result (pass / fail reason, never a secret) to the response, for diagnosis. */
+const withCheck = (res: Response, note: string) => {
+  res.headers.set('X-Human-Check', note);
+  return res;
+};
+
 const FORM = 'enquiry';
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -31,11 +37,12 @@ export async function POST(request: Request): Promise<Response> {
 
   // Bots: a form sent within seconds, or without a valid Cloudflare pass, sends no email at all.
   const human = await checkHuman(body, request);
+  const checkNote = human.note ?? human.ok;
   if (!human.ok) {
     console.warn(`%s: blocked automated submission (%s)`, FORM, human.reason);
     // Silently "accept" scripts that are too fast, so they learn nothing; tell real visitors what to do.
     if (human.reason === 'too-fast') return json(200, { ok: true });
-    return json(403, { ok: false, error: HUMAN_CHECK_ERROR });
+    return withCheck(json(403, { ok: false, error: HUMAN_CHECK_ERROR }), String(human.note ?? human.reason));
   }
 
 
@@ -124,5 +131,5 @@ export async function POST(request: Request): Promise<Response> {
     }
   }
 
-  return json(200, { ok: true });
+  return withCheck(json(200, { ok: true }), String(checkNote));
 }

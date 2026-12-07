@@ -14,17 +14,26 @@ export const MIN_FILL_MS = 3000;
 
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-export type HumanCheck = { ok: true } | { ok: false; reason: 'too-fast' | 'no-token' | 'failed' | 'unavailable' };
+export type HumanCheck =
+  | { ok: true; note?: string }
+  | { ok: false; reason: 'too-fast' | 'no-token' | 'failed' | 'unavailable'; note?: string };
+
+/**
+ * MONITOR MODE: while true, a failed Cloudflare check is logged and reported (X-Human-Check header)
+ * but the form is still accepted, so real customers are never blocked while we confirm the setup.
+ * Set to false to block submissions that fail the Cloudflare check.
+ */
+export const CLOUDFLARE_MONITOR_ONLY = true;
 
 export async function checkHuman(body: Record<string, unknown>, request: Request): Promise<HumanCheck> {
   const elapsed = Number(body.elapsedMs);
   if (Number.isFinite(elapsed) && elapsed >= 0 && elapsed < MIN_FILL_MS) return { ok: false, reason: 'too-fast' };
 
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return { ok: true }; // Turnstile not switched on yet
+  if (!secret) return { ok: true, note: 'cloudflare-off' }; // Turnstile not switched on yet
 
   const token = typeof body.turnstileToken === 'string' ? body.turnstileToken.slice(0, 2048) : '';
-  if (!token) return { ok: false, reason: 'no-token' };
+  if (!token) return monitor({ ok: false, reason: 'no-token', note: 'no-token' });
 
   const form = new URLSearchParams({ secret, response: token });
   const ip = request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
@@ -33,13 +42,19 @@ export async function checkHuman(body: Record<string, unknown>, request: Request
   try {
     const res = await fetch(SITEVERIFY_URL, { method: 'POST', body: form, signal: AbortSignal.timeout(8000) });
     const result = (await res.json()) as { success?: boolean; 'error-codes'?: string[] };
-    if (result.success) return { ok: true };
-    console.warn('human check: Turnstile rejected the token', result['error-codes']);
-    return { ok: false, reason: 'failed' };
+    if (result.success) return { ok: true, note: 'cloudflare-pass' };
+    const codes = (result['error-codes'] ?? []).join(',') || 'unknown';
+    console.warn('human check: Turnstile rejected the token', codes);
+    return monitor({ ok: false, reason: 'failed', note: `cloudflare-failed:${codes}` });
   } catch (err) {
     console.error('human check: could not reach Cloudflare', err);
-    return { ok: false, reason: 'unavailable' };
+    return monitor({ ok: false, reason: 'unavailable', note: 'cloudflare-unreachable' });
   }
+}
+
+/** In monitor mode, a failed Cloudflare check is let through (but still reported). */
+function monitor(result: HumanCheck & { ok: false }): HumanCheck {
+  return CLOUDFLARE_MONITOR_ONLY ? { ok: true, note: `${result.note} (monitor mode: allowed)` } : result;
 }
 
 /** Message shown to the visitor when the check fails (the website translates it). */
