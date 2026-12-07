@@ -12,6 +12,9 @@ import {
   paragraph,
   sendEmail,
 } from './_lib/brevo.js';
+import { HUMAN_CHECK_ERROR, checkHuman } from './_lib/humanCheck.js';
+
+const FORM = 'enquiry';
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
@@ -25,6 +28,15 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (str(body.website, 200)) return json(200, { ok: true }); // spam bot trap
+
+  // Bots: a form sent within seconds, or without a valid Cloudflare pass, sends no email at all.
+  const human = await checkHuman(body, request);
+  if (!human.ok) {
+    console.warn(`%s: blocked automated submission (%s)`, FORM, human.reason);
+    // Silently "accept" scripts that are too fast, so they learn nothing; tell real visitors what to do.
+    if (human.reason === 'too-fast') return json(200, { ok: true });
+    return json(403, { ok: false, error: HUMAN_CHECK_ERROR });
+  }
 
   const reference = str(body.reference, 40);
   const fullName = str(body.fullName, 120);

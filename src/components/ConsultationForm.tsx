@@ -6,6 +6,7 @@ import { validatePhone } from '../lib/validators';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackEvent } from '../lib/analytics';
+import { HUMAN_CHECK_ENABLED, HumanCheck, type HumanCheckHandle } from './HumanCheck';
 
 
 interface ContactMethod {
@@ -87,6 +88,10 @@ export function ConsultationForm({
   const [sendError, setSendError] = useState('');
   /** Hidden spam-bot trap; real visitors never see or fill it. */
   const honeypotRef = useRef<HTMLInputElement>(null);
+  /** Bot protection: when the form appeared, and the Cloudflare pass code. */
+  const openedAt = useRef(Date.now());
+  const [humanToken, setHumanToken] = useState('');
+  const humanRef = useRef<HumanCheckHandle>(null);
   const { t, lang } = useLanguage();
 
   useEffect(() => {
@@ -127,6 +132,10 @@ export function ConsultationForm({
       return;
     }
     setErrors({});
+    if (HUMAN_CHECK_ENABLED && !humanToken) {
+      setSendError(t('Please wait a moment while we check that you are not a robot, then press Submit again.'));
+      return;
+    }
     setSendError('');
     setSending(true);
     const referenceCode = `SIB-${Date.now().toString().slice(-6)}`;
@@ -143,6 +152,8 @@ export function ConsultationForm({
           service: selectedService,
           notes,
           website: honeypotRef.current?.value ?? '',
+          elapsedMs: Date.now() - openedAt.current,
+          turnstileToken: humanToken,
         }),
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -155,10 +166,12 @@ export function ConsultationForm({
       );
     } finally {
       setSending(false);
+      humanRef.current?.reset(); // pass codes work once
     }
   };
 
   const handleReset = () => {
+    openedAt.current = Date.now();
     setSubmittedRef(null);
     setFullName('');
     setEmail('');
@@ -467,6 +480,8 @@ export function ConsultationForm({
                     <span>{sendError}</span>
                   </p>
                 )}
+
+                <HumanCheck ref={humanRef} action="enquiry" onToken={setHumanToken} />
 
                 <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                   <p className="text-xs text-slate-500 leading-relaxed">

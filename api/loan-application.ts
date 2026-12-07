@@ -15,6 +15,9 @@ import {
   sendEmail,
 } from './_lib/brevo.js';
 import { buildApplicationPdf } from './_lib/applicationPdf.js';
+import { HUMAN_CHECK_ERROR, checkHuman } from './_lib/humanCheck.js';
+
+const FORM = 'loan-application';
 import { CONFIRMATION, productIn, type EmailLang } from './_lib/confirmationCopy.js';
 
 /** Receives a completed loan application and emails it to the company inbox via Brevo. */
@@ -28,6 +31,15 @@ export async function POST(request: Request): Promise<Response> {
 
   // Hidden "website" field: real people never fill it, spam bots usually do.
   if (typeof body.website === 'string' && body.website.trim()) return json(200, { ok: true });
+
+  // Bots: a form sent within seconds, or without a valid Cloudflare pass, sends no email at all.
+  const human = await checkHuman(body, request);
+  if (!human.ok) {
+    console.warn(`%s: blocked automated submission (%s)`, FORM, human.reason);
+    // Silently "accept" scripts that are too fast, so they learn nothing; tell real visitors what to do.
+    if (human.reason === 'too-fast') return json(200, { ok: true });
+    return json(403, { ok: false, error: HUMAN_CHECK_ERROR });
+  }
 
   const reference = typeof body.reference === 'string' ? body.reference.slice(0, 40) : '';
   const applicantName = typeof body.applicantName === 'string' ? body.applicantName.slice(0, 120).trim() : '';

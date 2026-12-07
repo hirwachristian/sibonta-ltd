@@ -22,6 +22,7 @@ import { COMPANY_EMAIL, COMPANY_PHONE, submitLoanApplication } from './submit';
 import { loadRwandaLocations } from '../../lib/rwandaLocations';
 import { useLanguage, useT } from '../../i18n/LanguageContext';
 import { trackEvent } from '../../lib/analytics';
+import { HUMAN_CHECK_ENABLED, HumanCheck, type HumanCheckHandle } from '../HumanCheck';
 
 /** Progress is kept only for this browser tab (cleared when the tab closes or on submit). */
 const DRAFT_KEY = 'sibonta-loan-application-draft';
@@ -94,6 +95,10 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
   const scrollRef = useRef<HTMLDivElement>(null);
   /** Hidden spam-bot trap; real applicants never see or fill it. */
   const honeypotRef = useRef<HTMLInputElement>(null);
+  /** Bot protection: when the page loaded (nobody fills a loan form within seconds of that), and the Cloudflare pass code. */
+  const openedAt = useRef(Date.now());
+  const [humanToken, setHumanToken] = useState('');
+  const humanRef = useRef<HumanCheckHandle>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   /** Before a form is chosen, the applicant first enters the amount they need. */
@@ -221,6 +226,11 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
       return;
     }
 
+    if (HUMAN_CHECK_ENABLED && !humanToken) {
+      setSubmitError('Please wait a moment while we check that you are not a robot, then press Submit again.');
+      setStatus('error');
+      return;
+    }
     const ref = `SIB-LA-${Date.now().toString().slice(-6)}`;
     setStatus('submitting');
     setSubmitError('');
@@ -233,6 +243,7 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
         honeypotRef.current?.value ?? '',
         formType ?? 'full',
         lang,
+        { elapsedMs: Date.now() - openedAt.current, turnstileToken: humanToken },
       );
       setReference(ref);
       setStatus('success');
@@ -243,6 +254,8 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong.');
       setStatus('error');
       trackEvent('Loan application failed', { form: formType ?? 'full' });
+    } finally {
+      humanRef.current?.reset(); // pass codes work once
     }
   };
 
@@ -439,6 +452,11 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                           .
                         </span>
                       </p>
+
+                      {/* Cloudflare check runs on the last step, just before Submit */}
+                      {isLast && (
+                        <HumanCheck ref={humanRef} action="loan-application" onToken={setHumanToken} className="mt-6" />
+                      )}
 
                       {Object.keys(errors).length > 0 && (
                         <p role="alert" className="mt-6 flex items-center gap-2 text-sm font-medium text-red-600">

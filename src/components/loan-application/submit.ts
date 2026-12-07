@@ -18,11 +18,13 @@ export async function submitLoanApplication(
   formType: 'quick' | 'full' = 'full',
   /** Language the applicant used; their confirmation email is sent in it. */
   lang: 'en' | 'rw' = 'en',
+  /** Bot protection: how long the form was open, and the Cloudflare pass code. */
+  humanCheck: { elapsedMs: number; turnstileToken: string } = { elapsedMs: -1, turnstileToken: '' },
 ): Promise<void> {
   const res = await fetch('/api/loan-application', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ reference, answers, applicantName, applicantEmail, website, formType, lang }),
+    body: JSON.stringify({ reference, answers, applicantName, applicantEmail, website, formType, lang, ...humanCheck }),
   });
 
   let body: { ok?: boolean; error?: string } = {};
