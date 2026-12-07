@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock, FileText, Loader2, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock, FileText, Loader2, ShieldCheck, X } from 'lucide-react';
 import { LOGO_SRC as logo } from '../../config/images';
 import { FieldInput } from './FieldInput';
 import {
@@ -422,6 +422,21 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                           />
                         ))}
                       </div>
+
+                      <p className="mt-8 flex items-start gap-2 text-xs text-slate-500 leading-relaxed">
+                        <ShieldCheck className="w-4 h-4 shrink-0 text-[#073035]" aria-hidden="true" />
+                        <span>
+                          Your information is sent securely and used only to assess and manage your application. Read our{' '}
+                          <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-[#082E43] underline underline-offset-2">
+                            Privacy Policy
+                          </a>{' '}
+                          and{' '}
+                          <a href="/terms" target="_blank" rel="noopener" className="font-semibold text-[#082E43] underline underline-offset-2">
+                            Terms of Use
+                          </a>
+                          .
+                        </span>
+                      </p>
 
                       {Object.keys(errors).length > 0 && (
                         <p role="alert" className="mt-6 flex items-center gap-2 text-sm font-medium text-red-600">

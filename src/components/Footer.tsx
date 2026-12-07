@@ -158,8 +158,18 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
         </div>
 
         {/* Bottom bar (extra space below on phones/tablets so the WhatsApp button never covers it) */}
-        <div className="pt-6 pb-20 lg:pb-0 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-[#C9DFEA]/75">
-          <p>© {new Date().getFullYear()} SIBONTA Finance Ltd. All rights reserved.</p>
+        <div className="pt-6 pb-20 lg:pb-0 lg:pr-20 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-[#C9DFEA]/75">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-x-5 gap-y-2">
+            <p>© {new Date().getFullYear()} SIBONTA Finance Ltd. All rights reserved.</p>
+            <p className="flex gap-4">
+              <a href="/privacy" className={`${linkClass} underline underline-offset-4 decoration-[#C9DFEA]/40`}>
+                Privacy Policy
+              </a>
+              <a href="/terms" className={`${linkClass} underline underline-offset-4 decoration-[#C9DFEA]/40`}>
+                Terms of Use
+              </a>
+            </p>
+          </div>
           <p className="md:text-right max-w-xl">
             All credit is subject to affordability assessment and applicable lending requirements.
           </p>

@@ -468,7 +468,14 @@ export function ConsultationForm({
                   </p>
                 )}
 
-                <div className="pt-2 flex sm:justify-end">
+                <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    We use your details only to reply to your enquiry. See our{' '}
+                    <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-[#082E43] underline underline-offset-2">
+                      Privacy Policy
+                    </a>
+                    .
+                  </p>
                   <button
                     type="submit"
                     disabled={sending}
