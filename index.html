@@ -47,6 +47,63 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Business details for Google (address, phone, services) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "FinancialService",
+            "@id": "https://www.sibontafinance.com/#business",
+            "name": "SIBONTA Finance Ltd",
+            "slogan": "Finance Today, Better Tomorrow",
+            "description": "Responsible loans, debt counselling, financial advisory, accounting, auditing and payroll services for SMEs, entrepreneurs, women and young people in Rwanda.",
+            "url": "https://www.sibontafinance.com/",
+            "logo": "https://www.sibontafinance.com/icon-192.png",
+            "image": "https://www.sibontafinance.com/images/sibonta-home-preview.jpg",
+            "telephone": "+250781469429",
+            "email": "sibontaf@gmail.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Diamond House, 2nd Floor, Gatenga",
+              "addressLocality": "Kigali",
+              "addressRegion": "Kicukiro District",
+              "addressCountry": "RW"
+            },
+            "hasMap": "https://www.google.com/maps/search/?api=1&query=Diamond+House+Gatenga+Kicukiro+Kigali+Rwanda",
+            "areaServed": {
+              "@type": "Country",
+              "name": "Rwanda"
+            },
+            "currenciesAccepted": "RWF",
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "09:00",
+              "closes": "17:00"
+            }
+          ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+250781469429",
+              "contactType": "customer service",
+              "areaServed": "RW"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.sibontafinance.com/#website",
+            "url": "https://www.sibontafinance.com/",
+            "name": "SIBONTA Finance Ltd",
+            "publisher": {
+              "@id": "https://www.sibontafinance.com/#business"
+            },
+            "inLanguage": "en"
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#F4F8FB] text-[#0F172A] antialiased selection:bg-[#082E43] selection:text-white">
     <div id="root"></div>
