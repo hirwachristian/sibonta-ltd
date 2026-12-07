@@ -4,6 +4,7 @@ import { FINANCIAL_SERVICES, type FinancialServiceItem, type ServiceCategory } f
 import { cardHover, fadeUp, Reveal, RevealGroup } from './motion/Reveal';
 import { CountUp } from './motion/CountUp';
 import { SHOW_LOAN_PLANNER } from '../config/features';
+import { useT } from '../i18n/LanguageContext';
 
 interface GroupConfig {
   category: ServiceCategory;
@@ -37,6 +38,7 @@ const GROUPS: GroupConfig[] = [
 ];
 
 export function ServicesCatalog() {
+  const t = useT();
   return (
     <section id="services" className="py-20 sm:py-24 bg-[#FFFDF7] border-y border-slate-200/80">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12">
@@ -44,14 +46,13 @@ export function ServicesCatalog() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <Reveal className="max-w-2xl">
             <p className="text-sm font-medium text-[#C27803] tracking-wide mb-2">
-              Products & Services
+              {t('Products & Services')}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight text-balance">
-              Practical credit, financial advisory, and accounting under one roof
+              {t('Practical credit, financial advisory, and accounting under one roof')}
             </h2>
             <p className="mt-4 text-base text-slate-600 leading-relaxed">
-              Every solution is built to strengthen cash flow, promote responsible borrowing, and
-              give individuals and growing enterprises reliable financial clarity.
+              {t('Every solution is built to strengthen cash flow, promote responsible borrowing, and give individuals and growing enterprises reliable financial clarity.')}
             </p>
           </Reveal>
 
@@ -68,7 +69,7 @@ export function ServicesCatalog() {
                   className="block font-mono text-2xl font-semibold text-[#082E43] leading-none"
                 />
                 <span className="block mt-1.5 text-xs font-medium text-slate-600 group-hover:text-[#082E43] transition-colors">
-                  {title}
+                  {t(title)}
                 </span>
               </a>
             ))}
@@ -98,6 +99,7 @@ function ServiceGroup({
   services: FinancialServiceItem[];
 }) {
   const { anchor, title, intro, accent, gridCols, category } = group;
+  const t = useT();
 
   return (
     <div id={anchor} aria-labelledby={`${anchor}-title`} role="region">
@@ -108,12 +110,12 @@ function ServiceGroup({
             id={`${anchor}-title`}
             className="font-display text-2xl font-semibold text-slate-900 tracking-tight"
           >
-            {title}
+            {t(title)}
             <span className="ml-2 align-middle font-mono text-sm font-medium text-slate-500 tabular-nums">
               ({services.length})
             </span>
           </h3>
-          <p className="mt-1.5 text-sm sm:text-base text-slate-600 leading-relaxed">{intro}</p>
+          <p className="mt-1.5 text-sm sm:text-base text-slate-600 leading-relaxed">{t(intro)}</p>
         </div>
 
         {SHOW_LOAN_PLANNER && category === 'credit' && (
@@ -121,7 +123,7 @@ function ServiceGroup({
             href="#estimator"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#082E43] hover:text-[#C27803] transition-colors whitespace-nowrap shrink-0"
           >
-            <span>Estimate a repayment</span>
+            <span>{t('Estimate a repayment')}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         )}
@@ -138,6 +140,7 @@ function ServiceGroup({
 }
 
 function ServiceCard({ service, accent }: { service: FinancialServiceItem; accent: string }) {
+  const t = useT();
   return (
     <motion.article
       variants={fadeUp}
@@ -148,28 +151,28 @@ function ServiceCard({ service, accent }: { service: FinancialServiceItem; accen
 
       <div className="flex items-baseline justify-between gap-3">
         <h4 className="text-base font-semibold text-slate-900 tracking-tight leading-snug">
-          {service.title}
+          {t(service.title)}
         </h4>
         <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums">
           {service.number}
         </span>
       </div>
 
-      <p className="mt-2 text-sm text-slate-600 leading-relaxed">{service.summary}</p>
+      <p className="mt-2 text-sm text-slate-600 leading-relaxed">{t(service.summary)}</p>
 
       {/* What it covers */}
       <ul className="mt-3 space-y-1">
         {service.keyUses.map((use) => (
           <li key={use} className="flex items-start gap-2 text-[13px] text-slate-700 leading-snug">
             <span aria-hidden="true" className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#073035] shrink-0" />
-            <span>{use}</span>
+            <span>{t(use)}</span>
           </li>
         ))}
       </ul>
 
       {service.regulatoryNote && (
         <p className="mt-3 text-xs text-slate-500 leading-relaxed italic">
-          {service.regulatoryNote}
+          {t(service.regulatoryNote)}
         </p>
       )}
 
@@ -177,15 +180,15 @@ function ServiceCard({ service, accent }: { service: FinancialServiceItem; accen
       <div className="mt-auto pt-4">
         <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className="text-xs text-slate-500">
-            <span className="font-semibold text-slate-600">Ideal for: </span>
-            {service.idealFor.join(' · ')}
+            <span className="font-semibold text-slate-600">{t('Ideal for: ')}</span>
+            {service.idealFor.map((g) => t(g)).join(' · ')}
           </p>
           {SHOW_LOAN_PLANNER && service.category === 'credit' && (
             <a
               href="#estimator"
               className="text-xs font-semibold text-[#082E43] hover:text-[#C27803] whitespace-nowrap transition-colors"
             >
-              Estimate repayment →
+              {t('Estimate repayment →')}
             </a>
           )}
         </div>

@@ -71,6 +71,8 @@ export interface Field {
   emptyText?: (d: ApplicationData) => string;
   /** Answers to clear when this one changes (e.g. a new district clears the sector). */
   resets?: string[];
+  /** Options are place names (districts, sectors...), shown as they are in every language. */
+  properNames?: boolean;
 }
 
 export interface Step {
@@ -427,6 +429,7 @@ const placeField = (
   type: 'select',
   required: true,
   resets,
+  properNames: true,
   optionsFrom: (d) => locationOptions(level, chosenPlace(d)),
   emptyText: (d) => (d[parentKey] && locationsLoading() ? 'Loading…' : `Choose a ${parentLabel} first`),
   validate: (v, d) => {
@@ -464,7 +467,7 @@ export const QUICK_STEPS: Step[] = [
         hint: PHONE_HINT,
         validate: (v) => validatePhone(v),
       },
-      { name: 'qDistrict', label: 'District', type: 'select', options: RWANDA_DISTRICTS, required: true, resets: ['qSector', 'qCell', 'qVillage'] },
+      { name: 'qDistrict', label: 'District', type: 'select', options: RWANDA_DISTRICTS, required: true, properNames: true, resets: ['qSector', 'qCell', 'qVillage'] },
       placeField('qSector', 'sector', 'Sector', 'district', 'qDistrict', ['qCell', 'qVillage']),
       placeField('qCell', 'cell', 'Cell', 'sector', 'qSector', ['qVillage']),
       placeField('qVillage', 'village', 'Village (Umudugudu)', 'cell', 'qCell', []),

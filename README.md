@@ -43,6 +43,7 @@ debt counselling, financial advisory and accounting to SMEs, entrepreneurs, wome
 | **Contact Us** | Send an enquiry, or reach the office by map, phone, email or WhatsApp |
 | **FAQs** | Open a popup with answers about loans, debt counselling and accounting |
 | **Apply for a Loan** | Apply online. The form is chosen automatically from the amount requested (see below) |
+| **EN / RW switch** | Read the whole site, including the loan forms, in English or Kinyarwanda. The choice is remembered |
 
 ### Online loan application
 
@@ -58,6 +59,7 @@ Both forms mirror the company's paper forms and include:
 - **Rwandan data checks:** mobile numbers (078, 079, 072, 073), 16-digit National ID (checked against date of birth and gender), passport numbers, minimum age of 18.
 - **Address dropdowns (quick form):** District → Sector → Cell → Village, covering all 30 districts, 416 sectors and 14,837 villages.
 - **Saved progress:** answers are kept in the browser tab, so a refresh doesn't lose them.
+- **English or Kinyarwanda:** both forms follow the language switch. Answers always reach SIBONTA in English.
 - **Email delivery:** each application is emailed to the company inbox, and the applicant receives a confirmation (see [How the forms send email](#how-the-forms-send-email)).
 
 ---
@@ -196,6 +198,8 @@ Vercel renews the HTTPS certificate automatically. Keep **auto-renew** turned on
 | Phone, email, address, WhatsApp, map link | `COMPANY_CONTACT` in `src/data/sibontaData.ts` |
 | About Us figures (clients served, support, years) | `COMPANY_STATS` in `src/data/sibontaData.ts` |
 | Services, customer groups, FAQ questions | `src/data/sibontaData.ts` |
+| Kinyarwanda text (website / loan forms) | `src/i18n/rw.ts` and `src/i18n/rw-loan.ts`, then run `npm run i18n:check` |
+| Kinyarwanda review sheet (CSV for Excel) | `npm run i18n:sheet` |
 | Loan form questions and declarations | `src/components/loan-application/schema.ts` |
 | Quick-loan limit (RWF 1,000,000) | `QUICK_LOAN_LIMIT` in `src/components/loan-application/schema.ts` |
 | Phone and ID validation rules | `src/lib/validators.ts` |

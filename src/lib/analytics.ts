@@ -14,6 +14,7 @@ export type SiteEvent =
   | 'Loan application submitted'
   | 'Loan application failed'
   | 'Enquiry sent'
+  | 'Language changed'
   | 'WhatsApp clicked';
 
 export function trackEvent(name: SiteEvent, props?: Record<string, string>) {

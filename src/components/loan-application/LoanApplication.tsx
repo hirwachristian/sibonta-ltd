@@ -20,6 +20,7 @@ import {
 } from './schema';
 import { COMPANY_EMAIL, COMPANY_PHONE, submitLoanApplication } from './submit';
 import { loadRwandaLocations } from '../../lib/rwandaLocations';
+import { useLanguage, useT } from '../../i18n/LanguageContext';
 import { trackEvent } from '../../lib/analytics';
 
 /** Progress is kept only for this browser tab (cleared when the tab closes or on submit). */
@@ -88,6 +89,7 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
   const [status, setStatus] = useState<Status>('editing');
   const [reference, setReference] = useState('');
   const [submitError, setSubmitError] = useState('');
+  const { t, lang } = useLanguage();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   /** Hidden spam-bot trap; real applicants never see or fill it. */
@@ -115,7 +117,8 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
 
   // Statistics: count each time the loan form is opened.
   useEffect(() => {
-    if (open) trackEvent('Loan form opened');
+    if (open) trackEvent('Loan form opened', { language: lang });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   // Pre-select the product chosen elsewhere on the site.
@@ -181,7 +184,7 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
     }
     const chosen = formTypeFor(amountDigits);
     const date = today();
-    trackEvent('Loan application started', { form: chosen });
+    trackEvent('Loan application started', { form: chosen, language: lang });
     setErrors({});
     setData((d) => ({
       ...d,
@@ -229,10 +232,11 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
         (data.email as string) || undefined,
         honeypotRef.current?.value ?? '',
         formType ?? 'full',
+        lang,
       );
       setReference(ref);
       setStatus('success');
-      trackEvent('Loan application submitted', { form: formType ?? 'full' });
+      trackEvent('Loan application submitted', { form: formType ?? 'full', language: lang });
       clearDraft();
       goToTop();
     } catch (err) {
@@ -292,14 +296,14 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                   <img src={logo} alt="" className="w-9 h-9 sm:w-11 sm:h-11 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p id="loan-app-title" className="font-display text-base sm:text-xl font-semibold text-[#082E43] leading-tight">
-                      {copy.title}
+                      {t(copy.title)}
                     </p>
-                    <p className="hidden sm:block text-xs text-slate-500">{copy.subtitle}</p>
+                    <p className="hidden sm:block text-xs text-slate-500">{t(copy.subtitle)}</p>
                   </div>
                   <button
                     type="button"
                     onClick={handleClose}
-                    aria-label="Close loan application"
+                    aria-label={t('Close loan application')}
                     className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#082E43]"
                   >
                     <X className="w-5 h-5" />
@@ -309,10 +313,8 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                 {status !== 'success' && !onStart && (
                   <div className="px-5 sm:px-8 pb-4">
                     <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
-                      <span>
-                        Step {index + 1} of {steps.length}
-                      </span>
-                      <span className="hidden sm:inline">Your progress is saved in this browser tab</span>
+                      <span>{t('Step {n} of {total}', { n: index + 1, total: steps.length })}</span>
+                      <span className="hidden sm:inline">{t('Your progress is saved in this browser tab')}</span>
                     </div>
                     <div className="flex gap-1.5" aria-hidden="true">
                       {steps.map((s, i) => (
@@ -357,16 +359,16 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                         transition={{ duration: 0.2 }}
                         className="px-5 sm:px-8 py-8"
                       >
-                        <p className="font-mono text-xs font-semibold text-[#C27803]">Getting started</p>
+                        <p className="font-mono text-xs font-semibold text-[#C27803]">{t('Getting started')}</p>
                         <h2
                           ref={headingRef}
                           tabIndex={-1}
                           className="mt-1 font-display text-2xl font-semibold text-slate-900 tracking-tight outline-none"
                         >
-                          How much would you like to borrow?
+                          {t('How much would you like to borrow?')}
                         </h2>
                         <p className="mt-1.5 text-sm text-slate-600">
-                          Enter the amount first. We will open the application form that fits your request.
+                          {t('Enter the amount first. We will open the application form that fits your request.')}
                         </p>
 
                         <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -377,16 +379,16 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                           <FormOption
                             active={suggestedForm === 'quick'}
                             icon={<Clock className="w-5 h-5" aria-hidden="true" />}
-                            title="Quick Loan Application"
-                            range={`Up to ${formatRwf(String(QUICK_LOAN_LIMIT))}`}
-                            text="5 short sections. Takes about 5 to 7 minutes."
+                            title={t('Quick Loan Application')}
+                            range={t('Up to {amount}', { amount: formatRwf(String(QUICK_LOAN_LIMIT)) })}
+                            text={t('5 short sections. Takes about 5 to 7 minutes.')}
                           />
                           <FormOption
                             active={suggestedForm === 'full'}
                             icon={<FileText className="w-5 h-5" aria-hidden="true" />}
-                            title="Full Loan Application"
-                            range={`Above ${formatRwf(String(QUICK_LOAN_LIMIT))}`}
-                            text="Detailed form with income, business, guarantor and collateral details."
+                            title={t('Full Loan Application')}
+                            range={t('Above {amount}', { amount: formatRwf(String(QUICK_LOAN_LIMIT)) })}
+                            text={t('Detailed form with income, business, guarantor and collateral details.')}
                           />
                         </div>
                       </motion.div>
@@ -400,16 +402,16 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                       className="px-5 sm:px-8 py-8"
                     >
                       <p className="font-mono text-xs font-semibold text-[#C27803] tabular-nums">
-                        Section {step.number}
+                        {t('Section {n}', { n: step.number })}
                       </p>
                       <h2
                         ref={headingRef}
                         tabIndex={-1}
                         className="mt-1 font-display text-2xl font-semibold text-slate-900 tracking-tight outline-none"
                       >
-                        {step.title}
+                        {t(step.title)}
                       </h2>
-                      <p className="mt-1.5 text-sm text-slate-600">{step.description}</p>
+                      <p className="mt-1.5 text-sm text-slate-600">{t(step.description)}</p>
 
                       <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
                         {fields.map((f) => (
@@ -426,13 +428,13 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                       <p className="mt-8 flex items-start gap-2 text-xs text-slate-500 leading-relaxed">
                         <ShieldCheck className="w-4 h-4 shrink-0 text-[#073035]" aria-hidden="true" />
                         <span>
-                          Your information is sent securely and used only to assess and manage your application. Read our{' '}
+                          {t('Your information is sent securely and used only to assess and manage your application. Read our')}{' '}
                           <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-[#082E43] underline underline-offset-2">
-                            Privacy Policy
+                            {t('Privacy Policy')}
                           </a>{' '}
-                          and{' '}
+                          {t('and')}{' '}
                           <a href="/terms" target="_blank" rel="noopener" className="font-semibold text-[#082E43] underline underline-offset-2">
-                            Terms of Use
+                            {t('Terms of Use')}
                           </a>
                           .
                         </span>
@@ -441,25 +443,24 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                       {Object.keys(errors).length > 0 && (
                         <p role="alert" className="mt-6 flex items-center gap-2 text-sm font-medium text-red-600">
                           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          Please complete the highlighted fields to continue.
+                          {t('Please complete the highlighted fields to continue.')}
                         </p>
                       )}
 
                       {status === 'error' && (
                         <div role="alert" className="mt-6 p-4 rounded-xl border border-red-200 bg-red-50 text-sm text-red-800">
-                          <p className="font-semibold">We couldn’t send your application.</p>
+                          <p className="font-semibold">{t('We couldn’t send your application.')}</p>
                           <p className="mt-1">
-                            Please check your internet connection and try again. If the problem continues, call{' '}
-                            <a className="underline font-semibold" href={`tel:${COMPANY_PHONE.replace(/\s/g, '')}`}>
-                              {COMPANY_PHONE}
-                            </a>{' '}
-                            or email{' '}
-                            <a className="underline font-semibold" href={`mailto:${COMPANY_EMAIL}`}>
-                              {COMPANY_EMAIL}
-                            </a>
-                            .
+                            {t('Please check your internet connection and try again. If the problem continues, call {phone} or email {email}.', {
+                              phone: COMPANY_PHONE,
+                              email: COMPANY_EMAIL,
+                            })}
                           </p>
-                          {submitError && <p className="mt-1 text-xs text-red-700/80">Details: {submitError}</p>}
+                          {submitError && (
+                            <p className="mt-1 text-xs text-red-700/80">
+                              {t('Details:')} {t(submitError)}
+                            </p>
+                          )}
                         </div>
                       )}
                     </motion.div>
@@ -475,7 +476,7 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                       className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#082E43] border border-slate-300 hover:border-[#082E43] rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                      Back
+                      {t('Back')}
                     </button>
                     <button
                       type="submit"
@@ -485,21 +486,21 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                       {status === 'submitting' ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                          Sending…
+                          {t('Sending…')}
                         </>
                       ) : onStart ? (
                         <>
-                          {suggestedForm === 'quick' ? 'Start Quick Application' : suggestedForm === 'full' ? 'Start Full Application' : 'Continue'}
+                          {t(suggestedForm === 'quick' ? 'Start Quick Application' : suggestedForm === 'full' ? 'Start Full Application' : 'Continue')}
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </>
                       ) : isLast ? (
                         <>
-                          Submit Application
+                          {t('Submit Application')}
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </>
                       ) : (
                         <>
-                          Continue
+                          {t('Continue')}
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </>
                       )}
@@ -560,6 +561,7 @@ function SuccessScreen({
   headingRef: RefObject<HTMLHeadingElement | null>;
   onClose: () => void;
 }) {
+  const t = useT();
   return (
     <div className="px-5 sm:px-8 py-14 text-center">
       <motion.div
@@ -575,22 +577,21 @@ function SuccessScreen({
         tabIndex={-1}
         className="mt-6 font-display text-3xl font-semibold text-slate-900 tracking-tight outline-none"
       >
-        Application submitted
+        {t('Application submitted')}
       </h2>
       <p className="mt-3 text-base text-slate-600 max-w-lg mx-auto">
-        Thank you. Your loan application has been sent to SIBONTA Finance Ltd. A loan officer will
-        contact you to discuss next steps and collect your supporting documents.
+        {t('Thank you. Your loan application has been sent to SIBONTA Finance Ltd. A loan officer will contact you to discuss next steps and collect your supporting documents.')}
       </p>
       <p className="mt-6 inline-flex flex-col items-center px-6 py-4 rounded-xl bg-[#F4F8FB] border border-slate-200">
-        <span className="text-xs font-medium text-slate-500">Your application reference</span>
+        <span className="text-xs font-medium text-slate-500">{t('Your application reference')}</span>
         <span className="mt-1 font-mono text-xl font-semibold text-[#082E43] tabular-nums">{reference}</span>
       </p>
       <p className="mt-6 text-sm text-slate-500">
-        Questions? Call{' '}
+        {t('Questions? Call')}{' '}
         <a className="font-semibold text-[#082E43] underline" href={`tel:${COMPANY_PHONE.replace(/\s/g, '')}`}>
           {COMPANY_PHONE}
         </a>{' '}
-        or email{' '}
+        {t('or email')}{' '}
         <a className="font-semibold text-[#082E43] underline" href={`mailto:${COMPANY_EMAIL}`}>
           {COMPANY_EMAIL}
         </a>
@@ -601,7 +602,7 @@ function SuccessScreen({
         onClick={onClose}
         className="mt-8 inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-[#082E43] hover:bg-[#05202F] rounded-lg transition-colors cursor-pointer"
       >
-        Back to website
+        {t('Back to website')}
       </button>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { DECLARATIONS, type ApplicationData, type Field, type Row, type Value } from './schema';
+import { useT } from '../../i18n/LanguageContext';
 
 const inputClass = (hasError: boolean) =>
   `w-full min-w-0 px-3.5 py-2.5 text-base sm:text-sm bg-[#FFFDF7] border rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 ${
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function FieldInput({ field, data, error, onChange }: Props) {
+  const t = useT();
   const id = `la-${field.name}`;
   const value = data[field.name];
   const describedBy = [error ? `${id}-error` : '', field.hint ? `${id}-hint` : '']
@@ -28,7 +30,7 @@ export function FieldInput({ field, data, error, onChange }: Props) {
 
   const label = (
     <span className="block text-sm font-medium text-slate-700 mb-1.5">
-      {field.label}
+      {t(field.label)}
       {field.required && <span className="text-red-600 ml-0.5" aria-hidden="true">*</span>}
     </span>
   );
@@ -37,12 +39,12 @@ export function FieldInput({ field, data, error, onChange }: Props) {
     <>
       {field.hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-xs text-slate-500">
-          {field.hint}
+          {t(field.hint)}
         </p>
       )}
       {error && (
         <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-600">
-          {error}
+          {t(error)}
         </p>
       )}
     </>
@@ -89,7 +91,7 @@ export function FieldInput({ field, data, error, onChange }: Props) {
                     }}
                     className="accent-[#073035] w-4 h-4 shrink-0"
                   />
-                  <span>{opt}</span>
+                  <span>{t(opt)}</span>
                 </label>
               );
             })}
@@ -104,12 +106,12 @@ export function FieldInput({ field, data, error, onChange }: Props) {
         <div className={wrapper}>
           {(field.declarations ?? DECLARATIONS).length === 1 ? (
             <p className="p-5 rounded-xl bg-[#F4F8FB] border border-slate-200 text-sm text-slate-700 leading-relaxed">
-              {(field.declarations ?? DECLARATIONS)[0]}
+              {t((field.declarations ?? DECLARATIONS)[0])}
             </p>
           ) : (
             <ol className="space-y-3 p-5 rounded-xl bg-[#F4F8FB] border border-slate-200 text-sm text-slate-700 leading-relaxed list-decimal list-outside pl-9">
               {(field.declarations ?? DECLARATIONS).map((d) => (
-                <li key={d.slice(0, 24)}>{d}</li>
+                <li key={d.slice(0, 24)}>{t(d)}</li>
               ))}
             </ol>
           )}
@@ -124,7 +126,7 @@ export function FieldInput({ field, data, error, onChange }: Props) {
               className="mt-0.5 w-5 h-5 accent-[#073035] shrink-0"
             />
             <span className="text-sm font-semibold text-slate-900">
-              {field.label}
+              {t(field.label)}
               <span className="text-red-600 ml-0.5" aria-hidden="true">*</span>
             </span>
           </label>
@@ -156,9 +158,11 @@ export function FieldInput({ field, data, error, onChange }: Props) {
             aria-describedby={describedBy}
             className={`${inputClass(!!error)} disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed`}
           >
-            <option value="">{empty && field.emptyText ? field.emptyText(data) : 'Select…'}</option>
+            <option value="">{t(empty && field.emptyText ? field.emptyText(data) : 'Select…')}</option>
             {options.map((o) => (
-              <option key={o}>{o}</option>
+              <option key={o} value={o}>
+                {field.properNames ? o : t(o)}
+              </option>
             ))}
           </select>
           {footer}
@@ -174,7 +178,7 @@ export function FieldInput({ field, data, error, onChange }: Props) {
             id={id}
             rows={3}
             value={(value as string) ?? ''}
-            placeholder={field.placeholder}
+            placeholder={field.placeholder && t(field.placeholder)}
             onChange={(e) => onChange(field.name, e.target.value)}
             aria-invalid={!!error}
             aria-describedby={describedBy}
@@ -216,7 +220,7 @@ export function FieldInput({ field, data, error, onChange }: Props) {
             inputMode={field.type === 'number' ? 'numeric' : field.type === 'tel' ? 'tel' : undefined}
             autoComplete={autoComplete(field.name)}
             value={(value as string) ?? ''}
-            placeholder={field.placeholder}
+            placeholder={field.placeholder && t(field.placeholder)}
             onChange={(e) =>
               onChange(
                 field.name,
@@ -270,6 +274,7 @@ function TableInput({
   footer: ReactNode;
 }) {
   const columns = field.columns!;
+  const t = useT();
   const update = (i: number, col: string, v: string) =>
     onChange(field.name, rows.map((r, j) => (j === i ? { ...r, [col]: v } : r)));
 
@@ -280,20 +285,20 @@ function TableInput({
         {rows.map((row, i) => (
           <div key={i} className="p-4 rounded-xl border border-slate-200 bg-[#F4F8FB]">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Entry {i + 1}</p>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('Entry {n}', { n: i + 1 })}</p>
               <button
                 type="button"
                 onClick={() => onChange(field.name, rows.filter((_, j) => j !== i))}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                Remove
+                {t('Remove')}
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {columns.map((c) => (
                 <label key={c.name} className="block">
-                  <span className="block text-xs font-medium text-slate-600 mb-1">{c.label}</span>
+                  <span className="block text-xs font-medium text-slate-600 mb-1">{t(c.label)}</span>
                   <input
                     type={c.date ? 'date' : 'text'}
                     inputMode={c.money ? 'numeric' : undefined}
@@ -314,7 +319,7 @@ function TableInput({
           className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#082E43] border border-dashed border-[#082E43]/40 hover:border-[#082E43] hover:bg-[#F4F8FB] rounded-lg transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          Add {rows.length ? 'another' : 'an'} entry
+          {t(rows.length ? 'Add another entry' : 'Add an entry')}
         </button>
       </div>
       {footer}

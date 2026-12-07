@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useT } from '../i18n/LanguageContext';
 import { ResilientImage } from './ResilientImage';
 import { HERO_SLIDES } from '../config/images';
 
@@ -27,6 +28,7 @@ function preload(slide: (typeof HERO_SLIDES)[number]) {
  */
 export function HeroSlideshow() {
   const reduceMotion = useReducedMotion();
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const firstPaint = useRef(true);
@@ -96,7 +98,7 @@ export function HeroSlideshow() {
             fetchPriority={index === 0 ? 'high' : 'auto'}
             width={1376}
             height={768}
-            alt={slide.alt}
+            alt={t(slide.alt)}
             fallbackTitle="SIBONTA Finance Ltd"
             className="w-full h-full object-cover"
             style={{ objectPosition: slide.position, transform: 'mirror' in slide && slide.mirror ? 'scaleX(-1)' : undefined }}

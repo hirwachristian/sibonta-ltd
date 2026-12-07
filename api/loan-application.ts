@@ -15,6 +15,7 @@ import {
   sendEmail,
 } from './_lib/brevo.js';
 import { buildApplicationPdf } from './_lib/applicationPdf.js';
+import { CONFIRMATION, productIn, type EmailLang } from './_lib/confirmationCopy.js';
 
 /** Receives a completed loan application and emails it to the company inbox via Brevo. */
 export async function POST(request: Request): Promise<Response> {
@@ -125,38 +126,37 @@ export async function POST(request: Request): Promise<Response> {
   // 2. Confirmation to the applicant (best effort; never blocks the application)
   if (SEND_CONFIRMATIONS && hasEmail) {
     const firstName = applicantName.split(' ')[0];
+    // The applicant's own email is in the language they used on the website (English or Kinyarwanda).
+    const lang: EmailLang = body.lang === 'rw' ? 'rw' : 'en';
+    const c = CONFIRMATION[lang];
+    const refHtml = `<strong style="color:#082E43">${escapeHtml(reference)}</strong>`;
     try {
       await sendEmail({
         to: [{ email: applicantEmail, name: applicantName }],
         replyTo: { email: COMPANY_INBOX, name: 'SIBONTA Finance Ltd' },
-        subject: `We received your loan application (${reference})`,
+        subject: c.subject(reference),
         tags: ['loan-application-confirmation'],
         html: emailLayout({
-          preheader: `Your application reference is ${reference}. A loan officer will contact you soon.`,
-          eyebrow: 'Application received',
-          title: `Thank you, ${firstName}`,
-          intro: 'Your loan application has been received by SIBONTA Finance Ltd.',
+          preheader: c.preheader(reference),
+          eyebrow: c.eyebrow,
+          title: c.title(firstName),
+          intro: c.intro,
           body:
             keyFacts([
-              ['Reference', reference],
-              ['Loan product', product],
-              ['Amount requested', amount],
-              ['Received', `${received} (Kigali time)`],
+              [c.reference, reference],
+              [c.product, productIn(lang, isQuick, product, purpose)],
+              [c.amount, amount],
+              [c.received, `${received} (${c.kigaliTime})`],
             ]) +
-            `<div style="margin-top:24px;font-size:15px;font-weight:bold;color:#082E43">What happens next</div>
+            `<div style="margin-top:24px;font-size:15px;font-weight:bold;color:#082E43">${c.nextTitle}</div>
              <ol style="margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.7;color:#1E293B">
-               <li>A loan officer reviews your application.</li>
-               <li>We contact you to discuss it and collect your supporting documents.</li>
-               <li>You receive a clear decision and, if approved, your loan offer and Key Facts Statement.</li>
+               ${c.next.map((line) => `<li>${line}</li>`).join('')}
              </ol>` +
-            `<div style="margin-top:20px">${paragraph(
-              `Please quote your reference <strong style="color:#082E43">${escapeHtml(reference)}</strong> whenever you contact us.`,
-            )}</div>` +
-            button('Call us: +250 781 469 429', 'tel:+250781469429'),
-          footnote:
-            'You are receiving this email because you applied on the SIBONTA Finance Ltd website. Submitting an application does not guarantee approval. All credit is subject to affordability assessment and applicable lending requirements.',
+            `<div style="margin-top:20px">${paragraph(c.quote(refHtml))}</div>` +
+            button(c.callUs, 'tel:+250781469429'),
+          footnote: c.footnote,
         }),
-        text: `Dear ${applicantName},\n\nThank you. Your loan application has been received by SIBONTA Finance Ltd.\nReference: ${reference}\n\nA loan officer will contact you to discuss next steps and collect your supporting documents.\n\nQuestions? Call +250 781 469 429 or email sibontaf@gmail.com.\n\nSIBONTA Finance Ltd`,
+        text: c.text(applicantName, reference),
       });
     } catch (err) {
       console.error('loan-application: confirmation email failed', err);
