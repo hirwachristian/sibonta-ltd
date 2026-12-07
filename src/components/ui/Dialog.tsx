@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { LOGO_SRC as logo } from '../../config/images';
+import { useT } from '../../i18n/LanguageContext';
 
 interface DialogProps {
   open: boolean;
@@ -27,6 +28,7 @@ export function Dialog({
   maxWidth = 'max-w-4xl',
   showLogo = true,
 }: DialogProps) {
+  const t = useT();
   const titleId = useId();
   const titleRef = useRef<HTMLParagraphElement>(null);
 
@@ -86,7 +88,7 @@ export function Dialog({
                   <button
                     type="button"
                     onClick={onClose}
-                    aria-label={`Close ${title}`}
+                    aria-label={t('Close {title}', { title })}
                     className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#082E43]"
                   >
                     <X className="w-5 h-5" />

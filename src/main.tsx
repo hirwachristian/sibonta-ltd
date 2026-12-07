@@ -1,6 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { Analytics } from '@vercel/analytics/react';
+import { LanguageProvider } from './i18n/LanguageContext';
 
 // Always open on the welcome section when the page is loaded or refreshed:
 // stop the browser restoring the old scroll position and drop any #section from the URL.
@@ -12,4 +14,10 @@ if (location.hash) {
 }
 window.scrollTo(0, 0);
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <LanguageProvider>
+    <App />
+    {/* Anonymous visitor statistics (Vercel Web Analytics); only active on the live site */}
+    <Analytics />
+  </LanguageProvider>,
+);

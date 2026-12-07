@@ -2,6 +2,7 @@ import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { LOGO_SRC as logo } from '../config/images';
 import { COMPANY_CONTACT } from '../data/sibontaData';
 import { SHOW_LOAN_PLANNER } from '../config/features';
+import { useT } from '../i18n/LanguageContext';
 
 interface FooterProps {
   onOpenFaq: () => void;
@@ -52,6 +53,7 @@ const SOCIAL_LINKS = [
 ];
 
 export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
+  const t = useT();
   const linkClass =
     'hover:text-[#FFFDF7] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EAB308] rounded-sm';
 
@@ -73,14 +75,13 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
                   SIBONTA Finance Ltd
                 </span>
                 <span className="block mt-0.5 text-sm font-medium text-[#C9DFEA]">
-                  Finance Today • Better Tomorrow
+                  {t('Finance Today • Better Tomorrow')}
                 </span>
               </span>
             </a>
 
             <p className="text-sm leading-relaxed max-w-sm">
-              Responsible lending, financial advisory, accounting, and debt counselling for SMEs,
-              entrepreneurs, women, and young people.
+              {t('Responsible lending, financial advisory, accounting, and debt counselling for SMEs, entrepreneurs, women, and young people.')}
             </p>
 
             <div className="flex items-center gap-2.5">
@@ -90,7 +91,7 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={social.label}
+                  aria-label={t('Follow SIBONTA Finance Ltd on {network}', { network: social.name })}
                   title={social.name}
                   className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/15 text-[#FFFDF7] hover:text-[#EAB308] hover:border-[#EAB308] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EAB308]"
                 >
@@ -101,20 +102,20 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
           </div>
 
           {/* Explore */}
-          <nav aria-label="Footer" className="lg:col-span-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFDF7]">Explore</h2>
+          <nav aria-label={t('Footer')} className="lg:col-span-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFDF7]">{t('Explore')}</h2>
             <ul className="mt-4 space-y-3 text-sm">
-              <li><a href="#top" className={linkClass}>Home</a></li>
-              <li><a href="#services" className={linkClass}>Products & Services</a></li>
+              <li><a href="#top" className={linkClass}>{t('Home')}</a></li>
+              <li><a href="#services" className={linkClass}>{t('Products & Services')}</a></li>
               {SHOW_LOAN_PLANNER && (
-                <li><a href="#estimator" className={linkClass}>Loan Planner</a></li>
+                <li><a href="#estimator" className={linkClass}>{t('Loan Planner')}</a></li>
               )}
-              <li><a href="#about" className={linkClass}>About Us</a></li>
-              <li><a href="#who-we-serve" className={linkClass}>Who We Serve</a></li>
-              <li><a href="#consultation" className={linkClass}>Contact Us</a></li>
+              <li><a href="#about" className={linkClass}>{t('About Us')}</a></li>
+              <li><a href="#who-we-serve" className={linkClass}>{t('Who We Serve')}</a></li>
+              <li><a href="#consultation" className={linkClass}>{t('Contact Us')}</a></li>
               <li>
                 <button type="button" onClick={onOpenFaq} className={`${linkClass} cursor-pointer`}>
-                  FAQs
+                  {t('FAQs')}
                 </button>
               </li>
             </ul>
@@ -122,13 +123,13 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
 
           {/* Contact */}
           <div className="lg:col-span-4">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFDF7]">Contact Us</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFDF7]">{t('Contact Us')}</h2>
             <ul className="mt-4 space-y-3.5 text-sm">
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[#EAB308]" aria-hidden="true" />
                 <address className="not-italic leading-relaxed">
                   {COMPANY_CONTACT.addressLines.map((line) => (
-                    <span key={line} className="block">{line}</span>
+                    <span key={line} className="block">{t(line)}</span>
                   ))}
                 </address>
               </li>
@@ -151,7 +152,7 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
               onClick={onApplyForLoan}
               className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#082E43] bg-[#FFFDF7] hover:bg-[#C9DFEA] rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EAB308]"
             >
-              Apply for a Loan
+              {t('Apply for a Loan')}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -159,9 +160,9 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
 
         {/* Bottom bar (extra space below on phones/tablets so the WhatsApp button never covers it) */}
         <div className="pt-6 pb-20 lg:pb-0 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-[#C9DFEA]/75">
-          <p>© {new Date().getFullYear()} SIBONTA Finance Ltd. All rights reserved.</p>
+          <p>{t('© {year} SIBONTA Finance Ltd. All rights reserved.', { year: new Date().getFullYear() })}</p>
           <p className="md:text-right max-w-xl">
-            All credit is subject to affordability assessment and applicable lending requirements.
+            {t('All credit is subject to affordability assessment and applicable lending requirements.')}
           </p>
         </div>
       </div>

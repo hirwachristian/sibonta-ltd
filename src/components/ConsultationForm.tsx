@@ -4,6 +4,8 @@ import { CheckCircle2, AlertCircle, Mail, MapPin, Phone } from 'lucide-react';
 import { COMPANY_CONTACT, FINANCIAL_SERVICES } from '../data/sibontaData';
 import { validatePhone } from '../lib/validators';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
+import { useLanguage } from '../i18n/LanguageContext';
+import { trackEvent } from '../lib/analytics';
 
 
 interface ContactMethod {
@@ -85,6 +87,7 @@ export function ConsultationForm({
   const [sendError, setSendError] = useState('');
   /** Hidden spam-bot trap; real visitors never see or fill it. */
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const { t, lang } = useLanguage();
 
   useEffect(() => {
     if (preselectedService) setSelectedService(preselectedService);
@@ -145,9 +148,10 @@ export function ConsultationForm({
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !body.ok) throw new Error(body.error || `Request failed (${res.status})`);
       setSubmittedRef(referenceCode);
+      trackEvent('Enquiry sent', { language: lang });
     } catch {
       setSendError(
-        `We couldn't send your enquiry. Please check your connection and try again, or call ${COMPANY_CONTACT.phone}.`,
+        t("We couldn't send your enquiry. Please check your connection and try again, or call {phone}.", { phone: COMPANY_CONTACT.phone }),
       );
     } finally {
       setSending(false);
@@ -170,25 +174,25 @@ export function ConsultationForm({
           {/* Left Commitment & Mission Summary */}
           <div className="lg:col-span-5 space-y-6">
             <p className="text-sm font-medium text-[#C27803] tracking-wide">
-              Request a Consultation
+              {t('Request a Consultation')}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight text-balance">
-              Talk to an advisor before you decide
+              {t('Talk to an advisor before you decide')}
             </h2>
             <p className="text-base text-slate-600 leading-relaxed">
-              Not sure which product fits, or want to talk through your numbers first? Send us a few
-              details and an advisor will get back to you.
+              {t('Not sure which product fits, or want to talk through your numbers first? Send us a few details and an advisor will get back to you.')}
             </p>
 
             {/* Reach us directly */}
             <div>
-              <p className="text-xs font-semibold text-slate-500">Prefer to reach us directly?</p>
+              <p className="text-xs font-semibold text-slate-500">{t('Prefer to reach us directly?')}</p>
               <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {CONTACT_METHODS.map(({ label, value, href, Icon, tile, external }) => (
                   <li key={label}>
                     <a
                       href={href}
                       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      onClick={Icon === WhatsAppIcon ? () => trackEvent('WhatsApp clicked', { place: 'contact section' }) : undefined}
                       className="group flex items-center gap-3 h-full p-3.5 rounded-xl bg-[#FFFDF7] border border-slate-200 hover:border-[#082E43]/40 hover:shadow-md hover:shadow-[#082E43]/5 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082E43]"
                     >
                       <span className={`flex items-center justify-center w-10 h-10 rounded-lg shrink-0 ${tile}`}>
@@ -196,9 +200,11 @@ export function ConsultationForm({
                       </span>
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-slate-900 group-hover:text-[#082E43]">
-                          {label}
+                          {t(label)}
                         </span>
-                        <span className="block text-xs text-slate-500 break-words">{value}</span>
+                        <span className="block text-xs text-slate-500 break-words">
+                          {Icon === MapPin ? t(value) : value}
+                        </span>
                       </span>
                     </a>
                   </li>
@@ -208,14 +214,14 @@ export function ConsultationForm({
 
             <div className="pt-6 border-t border-slate-200 space-y-4">
               <div>
-                <p className="text-xs font-semibold text-slate-500">What Happens Next</p>
+                <p className="text-xs font-semibold text-slate-500">{t('What Happens Next')}</p>
                 <ol className="mt-3 space-y-3 text-sm text-slate-700">
                   <li className="flex items-start gap-3">
                     <span className="font-mono text-xs font-semibold text-[#082E43] mt-0.5 tabular-nums">
                       01.
                     </span>
                     <span>
-                      We review your inquiry alongside your customer profile and requested solution.
+                      {t('We review your inquiry alongside your customer profile and requested solution.')}
                     </span>
                   </li>
                   <li className="flex items-start gap-3">
@@ -223,8 +229,7 @@ export function ConsultationForm({
                       02.
                     </span>
                     <span>
-                      An advisor schedules a tailored discussion covering documentation,
-                      affordability, or advisory scope.
+                      {t('An advisor schedules a tailored discussion covering documentation, affordability, or advisory scope.')}
                     </span>
                   </li>
                   <li className="flex items-start gap-3">
@@ -232,7 +237,7 @@ export function ConsultationForm({
                       03.
                     </span>
                     <span>
-                      You receive a clear, practical roadmap built for sustainable financial growth.
+                      {t('You receive a clear, practical roadmap built for sustainable financial growth.')}
                     </span>
                   </li>
                 </ol>
@@ -251,29 +256,29 @@ export function ConsultationForm({
                   />
                   <div>
                     <h3 className="font-display text-2xl font-semibold text-slate-900">
-                      Consultation request recorded
+                      {t('Consultation request recorded')}
                     </h3>
                     <p className="text-sm text-slate-600 mt-1">
-                      Thank you, <span className="font-semibold text-slate-900">{fullName}</span>.
-                      Your inquiry regarding{' '}
-                      <span className="font-semibold text-slate-900">{selectedService}</span> has
-                      been prepared with reference{' '}
-                      <span className="font-mono font-semibold text-[#082E43]">{submittedRef}</span>.
+                      {t('Thank you, {name}. Your inquiry regarding {service} has been prepared with reference {ref}.', {
+                        name: fullName,
+                        service: t(selectedService),
+                        ref: submittedRef,
+                      })}
                     </p>
                   </div>
                 </div>
 
                 <div className="p-5 bg-[#F4F8FB] border border-slate-200 rounded-xl space-y-2 text-sm text-slate-700">
                   <div className="flex justify-between gap-4">
-                    <span className="text-slate-500">Customer Profile</span>
-                    <span className="font-medium text-slate-900">{customerGroup}</span>
+                    <span className="text-slate-500">{t('Customer Profile')}</span>
+                    <span className="font-medium text-slate-900">{t(customerGroup)}</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-slate-500">Service Requested</span>
-                    <span className="font-medium text-slate-900 text-right">{selectedService}</span>
+                    <span className="text-slate-500">{t('Service Requested')}</span>
+                    <span className="font-medium text-slate-900 text-right">{t(selectedService)}</span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-slate-500">Contact Details</span>
+                    <span className="text-slate-500">{t('Contact Details')}</span>
                     <span className="font-medium text-slate-900 text-right">
                       {email} · {phone}
                     </span>
@@ -281,9 +286,7 @@ export function ConsultationForm({
                 </div>
 
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  All credit products remain subject to affordability assessment and applicable
-                  lending requirements. Independent audit services are offered where appropriately
-                  authorized.
+                  {t('All credit products remain subject to affordability assessment and applicable lending requirements. Independent audit services are offered where appropriately authorized.')}
                 </p>
 
                 <button
@@ -291,7 +294,7 @@ export function ConsultationForm({
                   onClick={handleReset}
                   className="px-5 py-2.5 text-sm font-medium text-[#082E43] bg-[#FFFDF7] border border-slate-300 hover:border-[#082E43] rounded-lg transition-colors cursor-pointer"
                 >
-                  Submit Another Inquiry
+                  {t('Submit Another Inquiry')}
                 </button>
               </div>
             ) : (
@@ -307,10 +310,10 @@ export function ConsultationForm({
                 />
                 <div>
                   <h3 className="text-xl font-semibold text-slate-900 tracking-tight">
-                    Request a Financial Consultation
+                    {t('Request a Financial Consultation')}
                   </h3>
                   <p className="text-sm text-slate-600 mt-1">
-                    Share your details and preferred product or advisory service below.
+                    {t('Share your details and preferred product or advisory service below.')}
                   </p>
                 </div>
 
@@ -320,20 +323,20 @@ export function ConsultationForm({
                       htmlFor="full-name"
                       className="block text-sm font-medium text-slate-700 mb-1.5"
                     >
-                      Full Name / Business Name
+                      {t('Full Name / Business Name')}
                     </label>
                     <input
                       id="full-name"
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g. Grace N. / Horizon Craft Ltd"
+                      placeholder={t('e.g. Grace N. / Horizon Craft Ltd')}
                       className="w-full min-w-0 px-3.5 py-2.5 text-base sm:text-sm bg-[#FFFDF7] border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#082E43] focus:ring-1 focus:ring-[#082E43]"
                     />
                     {errors.fullName && (
                       <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-700">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{errors.fullName}</span>
+                        <span>{t(errors.fullName)}</span>
                       </p>
                     )}
                   </div>
@@ -343,7 +346,7 @@ export function ConsultationForm({
                       htmlFor="customer-profile"
                       className="block text-sm font-medium text-slate-700 mb-1.5"
                     >
-                      Customer Profile
+                      {t('Customer Profile')}
                     </label>
                     <select
                       id="customer-profile"
@@ -353,7 +356,7 @@ export function ConsultationForm({
                     >
                       {CUSTOMER_PROFILES.map((profile) => (
                         <option key={profile} value={profile}>
-                          {profile}
+                          {t(profile)}
                         </option>
                       ))}
                     </select>
@@ -366,7 +369,7 @@ export function ConsultationForm({
                       htmlFor="email-address"
                       className="block text-sm font-medium text-slate-700 mb-1.5"
                     >
-                      Email Address
+                      {t('Email Address')}
                     </label>
                     <input
                       id="email-address"
@@ -379,7 +382,7 @@ export function ConsultationForm({
                     {errors.email && (
                       <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-700">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{errors.email}</span>
+                        <span>{t(errors.email)}</span>
                       </p>
                     )}
                   </div>
@@ -389,7 +392,7 @@ export function ConsultationForm({
                       htmlFor="phone-number"
                       className="block text-sm font-medium text-slate-700 mb-1.5"
                     >
-                      Phone Number
+                      {t('Phone Number')}
                     </label>
                     <input
                       id="phone-number"
@@ -405,7 +408,7 @@ export function ConsultationForm({
                     {errors.phone && (
                       <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-700">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{errors.phone}</span>
+                        <span>{t(errors.phone)}</span>
                       </p>
                     )}
                   </div>
@@ -416,7 +419,7 @@ export function ConsultationForm({
                     htmlFor="service-interest"
                     className="block text-sm font-medium text-slate-700 mb-1.5"
                   >
-                    Product or Service of Interest
+                    {t('Product or Service of Interest')}
                   </label>
                   <select
                     id="service-interest"
@@ -424,17 +427,17 @@ export function ConsultationForm({
                     onChange={(e) => setSelectedService(e.target.value)}
                     className="w-full min-w-0 px-3.5 py-2.5 text-base sm:text-sm bg-[#FFFDF7] border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-[#082E43] focus:ring-1 focus:ring-[#082E43]"
                   >
-                    <optgroup label="Credit and Loan Products">
+                    <optgroup label={t('Credit and Loan Products')}>
                       {FINANCIAL_SERVICES.filter((s) => s.category === 'credit').map((s) => (
                         <option key={s.id} value={s.title}>
-                          {s.title}
+                          {t(s.title)}
                         </option>
                       ))}
                     </optgroup>
-                    <optgroup label="Financial Advisory and Business Support Services">
+                    <optgroup label={t('Financial Advisory and Business Support Services')}>
                       {FINANCIAL_SERVICES.filter((s) => s.category === 'advisory').map((s) => (
                         <option key={s.id} value={s.title}>
-                          {s.title}
+                          {t(s.title)}
                         </option>
                       ))}
                     </optgroup>
@@ -446,14 +449,14 @@ export function ConsultationForm({
                     htmlFor="inquiry-notes"
                     className="block text-sm font-medium text-slate-700 mb-1.5"
                   >
-                    Goals or Financing Summary (Optional)
+                    {t('Goals or Financing Summary (Optional)')}
                   </label>
                   <textarea
                     id="inquiry-notes"
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Briefly describe your business need, financing goal, or advisory support request..."
+                    placeholder={t('Briefly describe your business need, financing goal, or advisory support request...')}
                     className="w-full min-w-0 px-3.5 py-2.5 text-base sm:text-sm bg-[#FFFDF7] border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#082E43] focus:ring-1 focus:ring-[#082E43]"
                   />
                 </div>
@@ -471,7 +474,7 @@ export function ConsultationForm({
                     disabled={sending}
                     className="w-full sm:w-auto disabled:opacity-70 disabled:cursor-wait px-6 py-3 text-sm font-semibold text-white bg-[#082E43] hover:bg-[#05202F] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C27803]"
                   >
-                    {sending ? 'Sending…' : 'Submit Inquiry'}
+                    {t(sending ? 'Sending…' : 'Submit Inquiry')}
                   </button>
                 </div>
               </form>

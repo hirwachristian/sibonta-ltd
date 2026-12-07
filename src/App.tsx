@@ -15,6 +15,7 @@ import { SHOW_LOAN_PLANNER } from './config/features';
 import { AboutSection } from './components/AboutSection';
 import { LoanApplication } from './components/loan-application/LoanApplication';
 import { scrollToId, useSmoothAnchorScroll } from './lib/smoothScroll';
+import { useLanguage } from './i18n/LanguageContext';
 
 export default function App() {
   const [preselectedService, setPreselectedService] = useState<string>('SME Working Capital Loans');
@@ -22,6 +23,7 @@ export default function App() {
   const [preselectedNotes, setPreselectedNotes] = useState<string>('');
 
   useSmoothAnchorScroll();
+  const { t, lang } = useLanguage();
 
   const [loanApplicationOpen, setLoanApplicationOpen] = useState(false);
   const [loanApplicationProduct, setLoanApplicationProduct] = useState<string | undefined>();
@@ -84,13 +86,18 @@ export default function App() {
               variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}
             >
 
-              <motion.h1 variants={fadeUp} className="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-semibold text-[#082E43] leading-[1.08] tracking-tight text-balance">
-                Your Partner for a Brighter Financial Future
+              <motion.h1
+                variants={fadeUp}
+                className={`font-display ${
+                  // Kinyarwanda has long words (e.g. "Umufatanyabikorwa"), so start a little smaller on phones
+                  lang === 'rw' ? 'text-[clamp(2rem,4vw_+_1rem,4.5rem)]' : 'text-[clamp(2.5rem,5vw,4.5rem)]'
+                } font-semibold text-[#082E43] leading-[1.08] tracking-tight text-balance`}
+              >
+                {t('Your Partner for a Brighter Financial Future')}
               </motion.h1>
 
               <motion.p variants={fadeUp} className="mt-6 text-base sm:text-xl text-slate-700 leading-relaxed max-w-xl">
-                Responsible loans, debt counselling, financial advisory, and accounting for SMEs,
-                entrepreneurs, women, and young people in Rwanda.
+                {t('Responsible loans, debt counselling, financial advisory, and accounting for SMEs, entrepreneurs, women, and young people in Rwanda.')}
               </motion.p>
 
               <motion.div variants={fadeUp} className="mt-10 flex flex-wrap items-center gap-4">
@@ -99,7 +106,7 @@ export default function App() {
                   onClick={() => openLoanApplication()}
                   className="inline-flex items-center justify-center gap-2 px-7 py-4 text-sm sm:text-base font-semibold text-white bg-[#082E43] hover:bg-[#05202F] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082E43]"
                 >
-                  <span>Apply for a Loan</span>
+                  <span>{t('Apply for a Loan')}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
 
@@ -107,7 +114,7 @@ export default function App() {
                   href="#services"
                   className="inline-flex items-center justify-center px-6 py-4 text-sm sm:text-base font-semibold text-[#082E43] bg-[#FFFDF7]/60 border border-[#082E43]/40 hover:border-[#082E43] hover:bg-[#FFFDF7] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082E43]"
                 >
-                  Explore Products & Services
+                  {t('Explore Products & Services')}
                 </a>
 
                 {SHOW_LOAN_PLANNER && (
@@ -115,7 +122,7 @@ export default function App() {
                     href="#estimator"
                     className="text-sm sm:text-base font-semibold text-[#082E43] underline underline-offset-4 decoration-[#082E43]/30 hover:decoration-[#082E43] transition-colors whitespace-nowrap"
                   >
-                    Estimate Loan Repayment
+                    {t('Estimate Loan Repayment')}
                   </a>
                 )}
               </motion.div>

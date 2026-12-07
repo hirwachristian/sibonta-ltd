@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Plus } from 'lucide-react';
 import { FAQ_ITEMS, type FaqCategory } from '../data/sibontaData';
 import { Dialog } from './ui/Dialog';
+import { useT } from '../i18n/LanguageContext';
 
 interface FaqDialogProps {
   open: boolean;
@@ -17,13 +18,14 @@ const GROUPS: { id: FaqCategory; label: string }[] = [
 
 export function FaqDialog({ open, onClose }: FaqDialogProps) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const t = useT();
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title="Frequently Asked Questions"
-      subtitle="Clear answers about our loans, counselling, and accounting services"
+      title={t('Frequently Asked Questions')}
+      subtitle={t('Clear answers about our loans, counselling, and accounting services')}
       showLogo={false}
       maxWidth="max-w-3xl"
     >
@@ -38,7 +40,7 @@ export function FaqDialog({ open, onClose }: FaqDialogProps) {
                 id={`faq-group-${group.id}`}
                 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#C27803]"
               >
-                {group.label}
+                {t(group.label)}
               </h2>
 
               <ul className="rounded-xl border border-slate-200 bg-[#FFFDF7] divide-y divide-slate-200 overflow-hidden">
@@ -72,7 +74,7 @@ export function FaqDialog({ open, onClose }: FaqDialogProps) {
                               isOpen ? 'text-[#082E43]' : 'text-slate-900 group-hover:text-[#082E43]'
                             }`}
                           >
-                            {item.question}
+                            {t(item.question)}
                           </span>
                           <span
                             aria-hidden="true"
@@ -100,7 +102,7 @@ export function FaqDialog({ open, onClose }: FaqDialogProps) {
                             className="overflow-hidden"
                           >
                             <p className="px-5 pb-5 pr-14 text-[15px] text-slate-600 leading-relaxed">
-                              {item.answer}
+                              {t(item.answer)}
                             </p>
                           </motion.div>
                         )}

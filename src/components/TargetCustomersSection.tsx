@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ResilientImage } from './ResilientImage';
 import { SEGMENT_IMAGE_SIZES } from '../config/images';
 import { cardHover, EASE_OUT, fadeUp, Reveal, RevealGroup } from './motion/Reveal';
+import { useT } from '../i18n/LanguageContext';
 
 /** New photo fades in over the old one while settling from a slight zoom (no blank flash). */
 const photoSwap = {
@@ -35,6 +36,7 @@ export function TargetCustomersSection({
   onSelectSegmentForInquiry,
 }: TargetCustomersSectionProps) {
   const [activeSegmentId, setActiveSegmentId] = useState<string>(TARGET_CUSTOMER_SEGMENTS[0].id);
+  const t = useT();
 
   // Once the page has loaded, quietly fetch the other segments' photos so switching tabs is instant.
   useEffect(() => {
@@ -67,22 +69,20 @@ export function TargetCustomersSection({
         {/* Section Heading */}
         <Reveal className="max-w-2xl">
           <p className="text-sm font-medium text-[#C27803] tracking-wide mb-2">
-            Our Target Customers
+            {t('Our Target Customers')}
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight text-balance">
-            Financial inclusion designed for real enterprises and everyday ambition
+            {t('Financial inclusion designed for real enterprises and everyday ambition')}
           </h2>
           <p className="mt-4 text-base text-slate-600 leading-relaxed">
-            Whether you are starting a business, expanding an established enterprise, overcoming
-            financial challenges, or building greater financial independence, our support adapts to
-            your stage.
+            {t('Whether you are starting a business, expanding an established enterprise, overcoming financial challenges, or building greater financial independence, our support adapts to your stage.')}
           </p>
         </Reveal>
 
         {/* Interactive Segment Selector Strip */}
         <RevealGroup
           role="tablist"
-          aria-label="Customer segments served by SIBONTA Finance Ltd"
+          aria-label={t('Customer segments served by SIBONTA Finance Ltd')}
           className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3"
         >
           {TARGET_CUSTOMER_SEGMENTS.map((segment) => {
@@ -110,9 +110,9 @@ export function TargetCustomersSection({
                     isActive ? 'text-[#082E43]' : 'text-slate-800'
                   }`}
                 >
-                  {segment.title}
+                  {t(segment.title)}
                 </p>
-                <p className="mt-1 text-xs text-slate-500 line-clamp-2">{segment.focusSummary}</p>
+                <p className="mt-1 text-xs text-slate-500 line-clamp-2">{t(segment.focusSummary)}</p>
               </motion.button>
             );
           })}
@@ -131,7 +131,7 @@ export function TargetCustomersSection({
                     sizes={SEGMENT_IMAGE_SIZES}
                     width={1200}
                     height={896}
-                    alt={activeSegment.imageAlt}
+                    alt={t(activeSegment.imageAlt)}
                     fallbackTitle={activeSegment.title}
                     className="w-full h-full object-cover"
                   />
@@ -159,7 +159,7 @@ export function TargetCustomersSection({
                   {activeSegment.number}.
                 </span>
                 <p className="mt-0.5 font-display text-xl sm:text-2xl font-semibold tracking-tight">
-                  {activeSegment.title}
+                  {t(activeSegment.title)}
                 </p>
               </motion.div>
             </AnimatePresence>
@@ -197,20 +197,20 @@ export function TargetCustomersSection({
                   {activeSegment.number}.
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{activeSegment.title}</span>
+                <span>{t(activeSegment.title)}</span>
               </div>
 
               <h3 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight text-balance">
-                {activeSegment.headline}
+                {t(activeSegment.headline)}
               </h3>
 
               <p className="mt-4 text-base text-slate-600 leading-relaxed">
-                {activeSegment.narrative}
+                {t(activeSegment.narrative)}
               </p>
 
               <div className="mt-6 pt-6 border-t border-slate-200">
                 <p className="text-xs font-semibold text-slate-500 tracking-wide mb-3">
-                  Tailored SIBONTA Solutions
+                  {t('Tailored SIBONTA Solutions')}
                 </p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {activeSegment.recommendedSolutions.map((solution) => (
@@ -222,7 +222,7 @@ export function TargetCustomersSection({
                         className="w-4 h-4 text-[#073035] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
-                      <span>{solution}</span>
+                      <span>{t(solution)}</span>
                     </li>
                   ))}
                 </ul>
@@ -231,7 +231,7 @@ export function TargetCustomersSection({
 
             <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
               <p className="text-xs text-slate-500">
-                {activeSegment.focusSummary}
+                {t(activeSegment.focusSummary)}
               </p>
               <button
                 type="button"
@@ -240,7 +240,7 @@ export function TargetCustomersSection({
                 }
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#082E43] hover:bg-[#05202F] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082E43]"
               >
-                <span>Start {activeSegment.title} Inquiry</span>
+                <span>{t('Start {segment} Inquiry', { segment: t(activeSegment.title) })}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
