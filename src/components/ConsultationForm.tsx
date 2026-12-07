@@ -6,7 +6,7 @@ import { validatePhone } from '../lib/validators';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackEvent } from '../lib/analytics';
-import { HUMAN_CHECK_ENABLED, HumanCheck, type HumanCheckHandle } from './HumanCheck';
+import { HumanCheck, type HumanCheckHandle } from './HumanCheck';
 
 
 interface ContactMethod {
@@ -90,7 +90,6 @@ export function ConsultationForm({
   const honeypotRef = useRef<HTMLInputElement>(null);
   /** Bot protection: when the form appeared, and the Cloudflare pass code. */
   const openedAt = useRef(Date.now());
-  const [humanToken, setHumanToken] = useState('');
   const humanRef = useRef<HumanCheckHandle>(null);
   const { t, lang } = useLanguage();
 
@@ -132,14 +131,12 @@ export function ConsultationForm({
       return;
     }
     setErrors({});
-    if (HUMAN_CHECK_ENABLED && !humanToken) {
-      setSendError(t('Please wait a moment while we check that you are not a robot, then press Submit again.'));
-      return;
-    }
     setSendError('');
     setSending(true);
     const referenceCode = `SIB-${Date.now().toString().slice(-6)}`;
     try {
+      // Cloudflare pass code (waits a few seconds if the check is still running)
+      const turnstileToken = (await humanRef.current?.waitForToken()) ?? '';
       const res = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -153,7 +150,7 @@ export function ConsultationForm({
           notes,
           website: honeypotRef.current?.value ?? '',
           elapsedMs: Date.now() - openedAt.current,
-          turnstileToken: humanToken,
+          turnstileToken,
         }),
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -481,7 +478,7 @@ export function ConsultationForm({
                   </p>
                 )}
 
-                <HumanCheck ref={humanRef} action="enquiry" onToken={setHumanToken} />
+                <HumanCheck ref={humanRef} action="enquiry" />
 
                 <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                   <p className="text-xs text-slate-500 leading-relaxed">

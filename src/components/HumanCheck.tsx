@@ -43,11 +43,13 @@ export const HUMAN_CHECK_ENABLED = TURNSTILE_SITE_KEY !== '';
 export interface HumanCheckHandle {
   /** Pass codes work once; call after every submit attempt to get a fresh one. */
   reset: () => void;
+  /** The current pass code, waiting up to `ms` for Cloudflare to finish. '' if there is none. */
+  waitForToken: (ms?: number) => Promise<string>;
 }
 
 interface Props {
   /** Receives the pass code, or '' when it expires or fails. */
-  onToken: (token: string) => void;
+  onToken?: (token: string) => void;
   action: 'loan-application' | 'enquiry';
   className?: string;
 }
@@ -55,13 +57,27 @@ interface Props {
 export const HumanCheck = forwardRef<HumanCheckHandle, Props>(function HumanCheck({ onToken, action, className }, ref) {
   const boxRef = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
-  const onTokenRef = useRef(onToken);
-  onTokenRef.current = onToken;
+  const tokenRef = useRef('');
+  const onTokenRef = useRef((token: string) => {
+    tokenRef.current = token;
+    onToken?.(token);
+  });
+  onTokenRef.current = (token: string) => {
+    tokenRef.current = token;
+    onToken?.(token);
+  };
 
   useImperativeHandle(ref, () => ({
     reset: () => {
       onTokenRef.current('');
       if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);
+    },
+    waitForToken: async (ms = 6000) => {
+      if (!HUMAN_CHECK_ENABLED) return '';
+      for (let waited = 0; !tokenRef.current && waited < ms; waited += 200) {
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      return tokenRef.current;
     },
   }));
 

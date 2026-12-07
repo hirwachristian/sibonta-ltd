@@ -38,8 +38,6 @@ export const RW_LOAN: Record<string, string> = {
     'Amakuru yawe yoherezwa mu buryo bwizewe kandi akoreshwa gusa mu gusuzuma no gucunga ubusabe bwawe. Soma',
   'and': 'na',
   'Something went wrong.': 'Habayeho ikibazo.',
-  'Please wait a moment while we check that you are not a robot, then press Submit again.':
-    'Tegereza gato mu gihe tugenzura ko utari porogaramu ya mudasobwa (robot), hanyuma wongere ukande Ohereza.',
   'We could not confirm that this was sent by a person. Please wait a moment and try again, or contact us by phone or WhatsApp.':
     'Ntitwashoboye kwemeza ko ibi byoherejwe n’umuntu. Tegereza gato wongere ugerageze, cyangwa uduhamagare cyangwa utwandikire kuri WhatsApp.',
   'Back': 'Subira Inyuma',

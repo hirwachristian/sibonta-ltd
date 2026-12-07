@@ -22,7 +22,7 @@ import { COMPANY_EMAIL, COMPANY_PHONE, submitLoanApplication } from './submit';
 import { loadRwandaLocations } from '../../lib/rwandaLocations';
 import { useLanguage, useT } from '../../i18n/LanguageContext';
 import { trackEvent } from '../../lib/analytics';
-import { HUMAN_CHECK_ENABLED, HumanCheck, type HumanCheckHandle } from '../HumanCheck';
+import { HumanCheck, type HumanCheckHandle } from '../HumanCheck';
 
 /** Progress is kept only for this browser tab (cleared when the tab closes or on submit). */
 const DRAFT_KEY = 'sibonta-loan-application-draft';
@@ -97,7 +97,6 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
   const honeypotRef = useRef<HTMLInputElement>(null);
   /** Bot protection: when the page loaded (nobody fills a loan form within seconds of that), and the Cloudflare pass code. */
   const openedAt = useRef(Date.now());
-  const [humanToken, setHumanToken] = useState('');
   const humanRef = useRef<HumanCheckHandle>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -226,15 +225,12 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
       return;
     }
 
-    if (HUMAN_CHECK_ENABLED && !humanToken) {
-      setSubmitError('Please wait a moment while we check that you are not a robot, then press Submit again.');
-      setStatus('error');
-      return;
-    }
     const ref = `SIB-LA-${Date.now().toString().slice(-6)}`;
     setStatus('submitting');
     setSubmitError('');
     try {
+      // Cloudflare pass code (waits a few seconds if the check is still running)
+      const turnstileToken = (await humanRef.current?.waitForToken()) ?? '';
       await submitLoanApplication(
         ref,
         toSubmission(data),
@@ -243,7 +239,7 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
         honeypotRef.current?.value ?? '',
         formType ?? 'full',
         lang,
-        { elapsedMs: Date.now() - openedAt.current, turnstileToken: humanToken },
+        { elapsedMs: Date.now() - openedAt.current, turnstileToken },
       );
       setReference(ref);
       setStatus('success');
@@ -455,7 +451,7 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
 
                       {/* Cloudflare check runs on the last step, just before Submit */}
                       {isLast && (
-                        <HumanCheck ref={humanRef} action="loan-application" onToken={setHumanToken} className="mt-6" />
+                        <HumanCheck ref={humanRef} action="loan-application" className="mt-6" />
                       )}
 
                       {Object.keys(errors).length > 0 && (

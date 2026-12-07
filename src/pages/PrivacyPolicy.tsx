@@ -89,6 +89,7 @@ const SECTIONS: LegalSection[] = [
             <><strong>Vercel Inc.</strong> hosts the website and processes the forms when you press Submit.</>,
             <><strong>Brevo (Sendinblue SAS)</strong> delivers the application and enquiry emails, including the confirmation sent to you.</>,
             <><strong>Google</strong> provides the email inbox where we receive applications, and the fonts used on the website.</>,
+            <><strong>Cloudflare (Turnstile)</strong> checks that forms are sent by a person and not by an automated program. It looks at technical signals from your browser, not the content of your application.</>,
           ]}
         />
       </>
