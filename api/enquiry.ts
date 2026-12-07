@@ -38,6 +38,11 @@ export async function POST(request: Request): Promise<Response> {
     return json(403, { ok: false, error: HUMAN_CHECK_ERROR });
   }
 
+
+  // Test mode (website opened with ?test=1): NOTHING goes to the company inbox. Both the company
+  // copy and the confirmation go only to the email address typed in the form, marked [TEST].
+  // It still has to pass every bot check above, so it cannot be used to send spam.
+  const isTest = body.test === true;
   const reference = str(body.reference, 40);
   const fullName = str(body.fullName, 120);
   const email = str(body.email, 200);
@@ -62,9 +67,9 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     await sendEmail({
-      to: [{ email: COMPANY_INBOX, name: 'SIBONTA Finance Ltd' }],
+      to: [isTest ? { email, name: fullName } : { email: COMPANY_INBOX, name: 'SIBONTA Finance Ltd' }],
       replyTo: { email, name: fullName },
-      subject: `New enquiry ${reference}: ${fullName}, ${service}`,
+      subject: `${isTest ? '[TEST] ' : ''}New enquiry ${reference}: ${fullName}, ${service}`,
       tags: ['enquiry'],
       html: emailLayout({
         preheader: `${fullName} asked about ${service}.`,
@@ -95,7 +100,7 @@ export async function POST(request: Request): Promise<Response> {
       await sendEmail({
         to: [{ email, name: fullName }],
         replyTo: { email: COMPANY_INBOX, name: 'SIBONTA Finance Ltd' },
-        subject: `We received your enquiry (${reference})`,
+        subject: `${isTest ? '[TEST] ' : ''}We received your enquiry (${reference})`,
         tags: ['enquiry-confirmation'],
         html: emailLayout({
           preheader: `An advisor will contact you shortly. Reference ${reference}.`,

@@ -23,6 +23,7 @@ import { loadRwandaLocations } from '../../lib/rwandaLocations';
 import { useLanguage, useT } from '../../i18n/LanguageContext';
 import { trackEvent } from '../../lib/analytics';
 import { HumanCheck, type HumanCheckHandle } from '../HumanCheck';
+import { TEST_MODE } from '../../lib/testMode';
 
 /** Progress is kept only for this browser tab (cleared when the tab closes or on submit). */
 const DRAFT_KEY = 'sibonta-loan-application-draft';
@@ -448,6 +449,13 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                           .
                         </span>
                       </p>
+
+                      {TEST_MODE && (
+                        <p className="mt-6 p-3 rounded-lg bg-amber-50 border border-amber-300 text-sm text-amber-900">
+                          🧪 <strong>Test mode:</strong> nothing is sent to SIBONTA. The application and its PDF go only to the
+                          email address you entered in this form (required in test mode).
+                        </p>
+                      )}
 
                       {/* Cloudflare check runs on the last step, just before Submit */}
                       {isLast && (

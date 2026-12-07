@@ -7,6 +7,7 @@ import { WhatsAppIcon } from './icons/WhatsAppIcon';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackEvent } from '../lib/analytics';
 import { HumanCheck, type HumanCheckHandle } from './HumanCheck';
+import { TEST_MODE } from '../lib/testMode';
 
 
 interface ContactMethod {
@@ -151,6 +152,7 @@ export function ConsultationForm({
           website: honeypotRef.current?.value ?? '',
           elapsedMs: Date.now() - openedAt.current,
           turnstileToken,
+          ...(TEST_MODE && { test: true }),
         }),
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -476,6 +478,12 @@ export function ConsultationForm({
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{sendError}</span>
                   </p>
+                )}
+
+                {TEST_MODE && (
+                  <p className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-sm text-amber-900">
+                  🧪 <strong>Test mode:</strong> nothing is sent to SIBONTA. Both emails go only to the email address you enter.
+                </p>
                 )}
 
                 <HumanCheck ref={humanRef} action="enquiry" />

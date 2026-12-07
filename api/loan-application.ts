@@ -41,6 +41,11 @@ export async function POST(request: Request): Promise<Response> {
     return json(403, { ok: false, error: HUMAN_CHECK_ERROR });
   }
 
+
+  // Test mode (website opened with ?test=1): NOTHING goes to the company inbox. Both the company
+  // copy and the confirmation go only to the email address typed in the form, marked [TEST].
+  // It still has to pass every bot check above, so it cannot be used to send spam.
+  const isTest = body.test === true;
   const reference = typeof body.reference === 'string' ? body.reference.slice(0, 40) : '';
   const applicantName = typeof body.applicantName === 'string' ? body.applicantName.slice(0, 120).trim() : '';
   const applicantEmail = typeof body.applicantEmail === 'string' ? body.applicantEmail.trim().slice(0, 200) : '';
@@ -49,6 +54,9 @@ export async function POST(request: Request): Promise<Response> {
     return json(400, { ok: false, error: 'The application is incomplete.' });
   }
   const hasEmail = EMAIL_RE.test(applicantEmail);
+  if (isTest && !hasEmail) {
+    return json(400, { ok: false, error: 'Test mode: please enter your email address, so the test can be sent to you.' });
+  }
   const received = new Date().toLocaleString('en-GB', {
     timeZone: 'Africa/Kigali',
     dateStyle: 'medium',
@@ -107,9 +115,9 @@ export async function POST(request: Request): Promise<Response> {
   // 1. Application to the SIBONTA team
   try {
     await sendEmail({
-      to: [{ email: COMPANY_INBOX, name: 'SIBONTA Finance Ltd' }],
+      to: [isTest ? { email: applicantEmail, name: applicantName } : { email: COMPANY_INBOX, name: 'SIBONTA Finance Ltd' }],
       replyTo: hasEmail ? { email: applicantEmail, name: applicantName } : undefined,
-      subject: `New ${kind} ${reference}: ${applicantName}${amount ? `, ${amount}` : ''}`,
+      subject: `${isTest ? '[TEST] ' : ''}New ${kind} ${reference}: ${applicantName}${amount ? `, ${amount}` : ''}`,
       tags: ['loan-application'],
       attachments,
       html: emailLayout({
@@ -146,7 +154,7 @@ export async function POST(request: Request): Promise<Response> {
       await sendEmail({
         to: [{ email: applicantEmail, name: applicantName }],
         replyTo: { email: COMPANY_INBOX, name: 'SIBONTA Finance Ltd' },
-        subject: c.subject(reference),
+        subject: `${isTest ? '[TEST] ' : ''}${c.subject(reference)}`,
         tags: ['loan-application-confirmation'],
         html: emailLayout({
           preheader: c.preheader(reference),
