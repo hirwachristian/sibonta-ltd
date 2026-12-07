@@ -144,7 +144,7 @@ export function emailLayout({ preheader, eyebrow, title, intro, body, footnote }
     <!-- Footer -->
     <tr><td class="pad" style="background:${INK};border-radius:0 0 14px 14px;padding:20px 28px;font-size:12px;line-height:1.7;color:${ICE}">
       <strong style="color:${IVORY}">SIBONTA Finance Ltd</strong><br>
-      Diamond House, 2nd Floor, Gatenga, Kicukiro District, Kigali, Rwanda<br>
+      Diamond House, 2nd Floor, KK 15 Road, Kicukiro, Kigali, Rwanda<br>
       +250 781 469 429 &nbsp;&middot;&nbsp; sibontaf@gmail.com
     </td></tr>
     ${footnote ? `<tr><td style="padding:14px 8px 0;font-size:11px;line-height:1.6;color:#64748B;text-align:center">${footnote}</td></tr>` : ''}

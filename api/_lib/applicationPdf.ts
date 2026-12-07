@@ -289,7 +289,7 @@ export async function buildApplicationPdf(input: ApplicationPdfInput): Promise<U
   const pages = pdf.getPages();
   pages.forEach((p, i) => {
     p.drawLine({ start: { x: M, y: 44 }, end: { x: W - M, y: 44 }, thickness: 0.6, color: LINE });
-    p.drawText('SIBONTA Finance Ltd  •  Diamond House, 2nd Floor, Gatenga, Kicukiro, Kigali  •  +250 781 469 429  •  sibontaf@gmail.com', {
+    p.drawText('SIBONTA Finance Ltd  •  Diamond House, 2nd Floor, KK 15 Road, Kicukiro, Kigali  •  +250 781 469 429  •  sibontaf@gmail.com', {
       x: M, y: 31, font: regular, size: 7.5, color: MUTED,
     });
     p.drawText('Confidential: contains personal and financial information.', { x: M, y: 20, font: regular, size: 7, color: MUTED });

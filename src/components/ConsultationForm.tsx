@@ -24,7 +24,7 @@ interface ContactMethod {
 const CONTACT_METHODS: ContactMethod[] = [
   {
     label: 'Visit our office',
-    value: 'Diamond House, Gatenga, Kicukiro, Kigali',
+    value: 'Diamond House, 2nd Floor, KK 15 Road, Kicukiro, Kigali',
     href: COMPANY_CONTACT.mapsUrl,
     Icon: MapPin,
     tile: 'bg-[#FDF3DC] text-[#7A4E00]',

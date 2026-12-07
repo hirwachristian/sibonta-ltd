@@ -482,11 +482,11 @@ export const FAQ_ITEMS: FaqItem[] = [
 export const COMPANY_CONTACT = {
   phone: '+250 781 469 429',
   email: 'sibontaf@gmail.com',
-  addressLines: ['Diamond House, 2nd Floor, Gatenga', 'Kicukiro District, Kigali, Rwanda'],
+  addressLines: ['Diamond House, 2nd Floor, KK 15 Road', 'Kicukiro, Kigali, Rwanda'],
   /** WhatsApp number in international format, digits only (assumed same as the office phone). */
   whatsapp: '250781469429',
   mapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Diamond+House+Gatenga+Kicukiro+Kigali+Rwanda',
+    'https://www.google.com/maps/search/?api=1&query=Diamond+House+KK+15+Road+Kicukiro+Kigali+Rwanda',
 } as const;
 
 export interface CompanyStat {
