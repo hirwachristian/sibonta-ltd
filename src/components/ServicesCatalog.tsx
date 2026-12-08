@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { FINANCIAL_SERVICES, type FinancialServiceItem, type ServiceCategory } from '../data/sibontaData';
 import { cardHover, fadeUp, Reveal, RevealGroup } from './motion/Reveal';
 import { CountUp } from './motion/CountUp';
-import { SHOW_LOAN_PLANNER } from '../config/features';
+import { SHOW_IT_PORTAL_LINKS, SHOW_LOAN_PLANNER } from '../config/features';
 import { useT } from '../i18n/LanguageContext';
 import { AppWindow, Code2, Headphones, Mail, Server, Smartphone } from 'lucide-react';
 
@@ -88,7 +88,8 @@ export function ServicesCatalog() {
           ))}
         </div>
 
-        {/* New: IT Solutions portal */}
+        {/* IT Solutions portal banner */}
+        {SHOW_IT_PORTAL_LINKS && (
         <Reveal className="mt-14">
           <a
             href="/it-services"
@@ -119,6 +120,7 @@ export function ServicesCatalog() {
             </div>
           </a>
         </Reveal>
+        )}
       </div>
     </section>
   );

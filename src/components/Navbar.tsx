@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { LOGO_SRC as logo } from '../config/images';
-import { SHOW_LOAN_PLANNER } from '../config/features';
+import { SHOW_IT_PORTAL_LINKS, SHOW_LOAN_PLANNER } from '../config/features';
 import { useLanguage, type Lang } from '../i18n/LanguageContext';
 import { FlagRwanda, FlagUK } from './icons/Flags';
 import { trackEvent } from '../lib/analytics';
@@ -176,12 +176,12 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
           >
             {t('FAQs')}
           </button>
-          <a
+          {SHOW_IT_PORTAL_LINKS && <a
             href="/it-services"
             className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent text-[#082E43] font-semibold hover:border-[#C27803] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#082E43]"
           >
             {t('IT Solutions')}
-          </a>
+          </a>}
         </nav>
 
         {/* Zone 3: Actions */}
@@ -236,12 +236,12 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
             >
               {t('FAQs')}
             </button>
-            <a
+            {SHOW_IT_PORTAL_LINKS && <a
               href="/it-services"
               className="px-3 py-3 text-base font-semibold text-[#082E43] hover:bg-slate-50 rounded-lg border-l-4 border-transparent flex items-center gap-2"
             >
               {t('IT Solutions')}
-            </a>
+            </a>}
           </nav>
           <div className="pt-2 border-t border-slate-100 grid gap-2">
             <button
