@@ -113,6 +113,7 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
               <li><a href="#about" className={linkClass}>{t('About Us')}</a></li>
               <li><a href="#who-we-serve" className={linkClass}>{t('Who We Serve')}</a></li>
               <li><a href="#consultation" className={linkClass}>{t('Contact Us')}</a></li>
+              <li><a href="/it-services" className={linkClass}>{t('IT Solutions')}</a></li>
               <li>
                 <button type="button" onClick={onOpenFaq} className={`${linkClass} cursor-pointer`}>
                   {t('FAQs')}

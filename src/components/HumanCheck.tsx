@@ -50,7 +50,7 @@ export interface HumanCheckHandle {
 interface Props {
   /** Receives the pass code, or '' when it expires or fails. */
   onToken?: (token: string) => void;
-  action: 'loan-application' | 'enquiry';
+  action: 'loan-application' | 'enquiry' | 'it-request';
   className?: string;
 }
 

@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { RW } from '../src/i18n/rw';
 
 const out = process.argv[2] ?? 'SIBONTA-Kinyarwanda-review.csv';
-const files = ['../src/i18n/rw.ts', '../src/i18n/rw-loan.ts'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8'));
+const files = ['../src/i18n/rw.ts', '../src/i18n/rw-loan.ts', '../src/i18n/rw-it.ts'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8'));
 
 // Section headings in the files look like:  /* ------------------------------------ Menu & common */
 function sectionOf(english: string): string {

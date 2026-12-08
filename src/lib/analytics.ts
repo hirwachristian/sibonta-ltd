@@ -14,6 +14,8 @@ export type SiteEvent =
   | 'Loan application submitted'
   | 'Loan application failed'
   | 'Enquiry sent'
+  | 'IT request sent'
+  | 'IT portal opened'
   | 'Language changed'
   | 'WhatsApp clicked';
 
