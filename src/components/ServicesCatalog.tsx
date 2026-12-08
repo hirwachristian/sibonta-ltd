@@ -3,8 +3,9 @@ import { ArrowRight } from 'lucide-react';
 import { FINANCIAL_SERVICES, type FinancialServiceItem, type ServiceCategory } from '../data/sibontaData';
 import { cardHover, fadeUp, Reveal, RevealGroup } from './motion/Reveal';
 import { CountUp } from './motion/CountUp';
-import { SHOW_LOAN_PLANNER } from '../config/features';
+import { SHOW_IT_PORTAL_LINKS, SHOW_LOAN_PLANNER } from '../config/features';
 import { useT } from '../i18n/LanguageContext';
+import { AppWindow, Code2, Headphones, Mail, Server, Smartphone } from 'lucide-react';
 
 interface GroupConfig {
   category: ServiceCategory;
@@ -86,6 +87,40 @@ export function ServicesCatalog() {
             />
           ))}
         </div>
+
+        {/* IT Solutions portal banner */}
+        {SHOW_IT_PORTAL_LINKS && (
+        <Reveal className="mt-14">
+          <a
+            href="/it-services"
+            className="group relative isolate flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden rounded-2xl p-7 sm:p-9 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C27803]"
+            style={{ background: 'linear-gradient(135deg, #05202F 0%, #082E43 50%, #134A66 100%)' }}
+          >
+            <div className="max-w-xl">
+              <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-[#C9DFEA]">
+                {t('IT Solutions')}
+              </p>
+              <p className="mt-3 text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">{t('Go digital. Grow faster.')}</p>
+              <p className="mt-2 text-sm sm:text-base text-white/85 leading-relaxed">
+                {t('Websites, mobile apps, hosting, business email, software and IT support, all from one trusted team.')}
+              </p>
+            </div>
+            <div className="flex flex-col items-start md:items-end gap-4 shrink-0">
+              <div className="flex gap-2" aria-hidden="true">
+                {[AppWindow, Smartphone, Server, Mail, Code2, Headphones].map((Icon, i) => (
+                  <span key={i} className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/15">
+                    <Icon className="w-4.5 h-4.5" />
+                  </span>
+                ))}
+              </div>
+              <span className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#FFFDF7] text-[#082E43] text-sm font-semibold group-hover:bg-[#E6F0F5] transition-colors">
+                {t('Explore IT Solutions')}
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+        </Reveal>
+        )}
       </div>
     </section>
   );

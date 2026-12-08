@@ -14,6 +14,7 @@
  *   Affordability = Ubushobozi bwo kwishyura · Cash flow = Amafaranga yinjira n'asohoka
  */
 import { RW_LOAN } from './rw-loan';
+import { RW_IT } from './rw-it';
 
 export const RW: Record<string, string> = {
   /* ---------------------------------------------------------------- Menu & common */
@@ -368,4 +369,6 @@ export const RW: Record<string, string> = {
 
   /* Loan application forms (see rw-loan.ts) */
   ...RW_LOAN,
+  /* IT Solutions portal (see rw-it.ts) */
+  ...RW_IT,
 };

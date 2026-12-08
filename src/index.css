@@ -66,3 +66,10 @@
 /* Links inside the Privacy Policy / Terms of Use text */
 .legal-body a { color: #082E43; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .legal-body a:hover { color: #C27803; }
+
+/* IT Solutions portal: bold modern sans-serif headlines, like the flyer */
+.it-portal h1,
+.it-portal h2,
+.it-portal h3 {
+  font-family: var(--font-sans);
+}

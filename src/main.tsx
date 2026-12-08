@@ -4,10 +4,12 @@ import './index.css';
 import { Analytics } from '@vercel/analytics/react';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { TermsOfUse } from './pages/TermsOfUse';
+import { ItServices } from './pages/ItServices';
 
 /** Separate pages; everything else is the main one-page website. */
 const path = location.pathname.replace(/\/+$/, '') || '/';
-const Page = path === '/privacy' ? PrivacyPolicy : path === '/terms' ? TermsOfUse : App;
+const Page =
+  path === '/privacy' ? PrivacyPolicy : path === '/terms' ? TermsOfUse : path === '/it-services' ? ItServices : App;
 import { LanguageProvider } from './i18n/LanguageContext';
 
 // Always open on the welcome section when the page is loaded or refreshed:

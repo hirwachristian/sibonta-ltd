@@ -40,6 +40,7 @@ const SECTIONS: LegalSection[] = [
           ]}
         />
         <P><strong>When you send an enquiry</strong> through the contact form, we collect your name, email address, phone number, customer group, the service you are interested in and your message.</P>
+        <P><strong>When you request IT Solutions</strong> (websites, apps, hosting, email, software or IT support), we collect your name, business name, phone number, email address, the services you choose, your timeline, budget range and project details.</P>
         <P><strong>When you visit the website</strong>, we collect anonymous visit statistics (see “Cookies and visit statistics” below). We do not ask you to create an account.</P>
       </>
     ),
@@ -53,7 +54,8 @@ const SECTIONS: LegalSection[] = [
         <List
           items={[
             'To assess your loan application, including your identity and your ability to repay.',
-            'To contact you about your application or enquiry, by phone, SMS, WhatsApp or email as you prefer.',
+            'To contact you about your application, enquiry or IT request, by phone, SMS, WhatsApp or email as you prefer.',
+            'To prepare quotes for, deliver and support the IT services you request.',
             'To prepare and manage a loan, its repayments and, where necessary, recovery of amounts owed.',
             'To meet our legal and regulatory obligations, including record keeping, audit and the prevention of fraud.',
             'To understand, in anonymous form, how the website is used so that we can improve it.',

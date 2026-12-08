@@ -1,7 +1,7 @@
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { LOGO_SRC as logo } from '../config/images';
 import { COMPANY_CONTACT } from '../data/sibontaData';
-import { SHOW_LOAN_PLANNER } from '../config/features';
+import { SHOW_IT_PORTAL_LINKS, SHOW_LOAN_PLANNER } from '../config/features';
 import { useT } from '../i18n/LanguageContext';
 
 interface FooterProps {
@@ -113,6 +113,7 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
               <li><a href="#about" className={linkClass}>{t('About Us')}</a></li>
               <li><a href="#who-we-serve" className={linkClass}>{t('Who We Serve')}</a></li>
               <li><a href="#consultation" className={linkClass}>{t('Contact Us')}</a></li>
+              {SHOW_IT_PORTAL_LINKS && <li><a href="/it-services" className={linkClass}>{t('IT Solutions')}</a></li>}
               <li>
                 <button type="button" onClick={onOpenFaq} className={`${linkClass} cursor-pointer`}>
                   {t('FAQs')}

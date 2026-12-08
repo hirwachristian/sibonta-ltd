@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { LOGO_SRC as logo } from '../config/images';
-import { SHOW_LOAN_PLANNER } from '../config/features';
-import { useLanguage, useT, type Lang } from '../i18n/LanguageContext';
+import { SHOW_IT_PORTAL_LINKS, SHOW_LOAN_PLANNER } from '../config/features';
+import { useLanguage, type Lang } from '../i18n/LanguageContext';
 import { FlagRwanda, FlagUK } from './icons/Flags';
 import { trackEvent } from '../lib/analytics';
 
@@ -12,7 +12,7 @@ const LANGS: { code: Lang; name: string; Flag: typeof FlagUK }[] = [
 ];
 
 /** Language switch: two small round flags. The whole website changes language straight away. */
-function LanguageSwitch({ className = 'inline-flex' }: { className?: string }) {
+export function LanguageSwitch({ className = 'inline-flex' }: { className?: string }) {
   const { lang, setLang, t } = useLanguage();
   return (
     <div role="group" aria-label={t('Choose language')} className={`items-center ${className}`}>
@@ -106,7 +106,11 @@ const NAV_LINKS = [
 ];
 
 export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
-  const t = useT();
+  const { t, lang } = useLanguage();
+  // Kinyarwanda menu labels are longer, so its full menu needs a wider screen (else the ☰ menu is used).
+  const wide = lang === 'rw'
+    ? { bar: '2xl:grid 2xl:grid-cols-[1fr_auto_1fr]', nav: 'hidden 2xl:flex', menuButton: '2xl:hidden', drawer: '2xl:hidden' }
+    : { bar: 'xl:grid xl:grid-cols-[1fr_auto_1fr]', nav: 'hidden xl:flex', menuButton: 'xl:hidden', drawer: 'xl:hidden' };
   const [mobileOpen, setMobileOpen] = useState(false);
   const activeSection = useActiveSection(NAV_LINKS.map((link) => link.href.slice(1)));
 
@@ -126,7 +130,7 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b border-slate-200/80">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 h-16 flex items-center justify-between gap-6 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+      <div className={`max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 h-16 flex items-center justify-between gap-6 ${wide.bar}`}>
         {/* Zone 1: Brand logo */}
         <a
           href="#top"
@@ -146,7 +150,7 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
         {/* Zone 2: Clean single-line text navigation links */}
         <nav
           aria-label={t('Primary Navigation')}
-          className="hidden xl:flex items-center justify-center gap-8 text-sm font-medium text-slate-600"
+          className={`${wide.nav} items-center justify-center gap-6 2xl:gap-8 text-sm font-medium text-slate-600`}
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.href.slice(1);
@@ -172,6 +176,12 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
           >
             {t('FAQs')}
           </button>
+          {SHOW_IT_PORTAL_LINKS && <a
+            href="/it-services"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent text-[#082E43] font-semibold hover:border-[#C27803] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#082E43]"
+          >
+            {t('IT Solutions')}
+          </a>}
         </nav>
 
         {/* Zone 3: Actions */}
@@ -190,7 +200,7 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={t(mobileOpen ? 'Close navigation menu' : 'Open navigation menu')}
-            className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082E43]"
+            className={`${wide.menuButton} inline-flex items-center justify-center w-11 h-11 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082E43]`}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -199,7 +209,7 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden border-t border-slate-200 bg-[#FFFDF7] px-4 py-4 space-y-2">
+        <div className={`${wide.drawer} border-t border-slate-200 bg-[#FFFDF7] px-4 py-4 space-y-2`}>
           <nav aria-label={t('Mobile Navigation')} className="flex flex-col space-y-1">
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.href.slice(1);
@@ -226,6 +236,12 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
             >
               {t('FAQs')}
             </button>
+            {SHOW_IT_PORTAL_LINKS && <a
+              href="/it-services"
+              className="px-3 py-3 text-base font-semibold text-[#082E43] hover:bg-slate-50 rounded-lg border-l-4 border-transparent flex items-center gap-2"
+            >
+              {t('IT Solutions')}
+            </a>}
           </nav>
           <div className="pt-2 border-t border-slate-100 grid gap-2">
             <button

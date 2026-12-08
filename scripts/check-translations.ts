@@ -13,6 +13,7 @@ import { translate } from '../src/i18n/LanguageContext';
 import { FAQ_ITEMS, FINANCIAL_SERVICES, TARGET_CUSTOMER_SEGMENTS, COMPANY_STATS, COMPANY_CONTACT } from '../src/data/sibontaData';
 import { DECLARATIONS, QUICK_STEPS, STEPS } from '../src/components/loan-application/schema';
 import { ID_HINT, PHONE_HINT } from '../src/lib/validators';
+import { IT_BUDGETS, IT_BUSINESS_TYPES, IT_SERVICES, IT_TIMELINES } from '../src/data/itServices';
 
 const needed = new Map<string, string>(); // english -> where it was found
 const add = (s: string | undefined, where: string) => {
@@ -40,6 +41,9 @@ for (const s of TARGET_CUSTOMER_SEGMENTS) [s.title, s.headline, s.focusSummary, 
 for (const f of FAQ_ITEMS) [f.question, f.answer].forEach((v) => add(v, 'faq'));
 for (const s of COMPANY_STATS) add(s.label, 'about');
 for (const l of COMPANY_CONTACT.addressLines) add(l, 'footer');
+add(COMPANY_CONTACT.addressLines.join(', '), 'it-services');
+for (const s of IT_SERVICES) [s.title, s.summary, ...s.includes].forEach((v) => add(v, 'it-services'));
+[...IT_BUSINESS_TYPES, ...IT_TIMELINES, ...IT_BUDGETS].forEach((v) => add(v, 'it-services'));
 
 // 3. Loan forms
 for (const step of [...STEPS, ...QUICK_STEPS]) {
