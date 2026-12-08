@@ -109,8 +109,8 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
   const { t, lang } = useLanguage();
   // Kinyarwanda menu labels are longer, so its full menu needs a wider screen (else the ☰ menu is used).
   const wide = lang === 'rw'
-    ? { bar: '2xl:grid 2xl:grid-cols-[1fr_auto_1fr]', nav: 'hidden 2xl:flex', menuButton: '2xl:hidden', drawer: '2xl:hidden' }
-    : { bar: 'xl:grid xl:grid-cols-[1fr_auto_1fr]', nav: 'hidden xl:flex', menuButton: 'xl:hidden', drawer: 'xl:hidden' };
+    ? { bar: '2xl:grid 2xl:grid-cols-[1fr_auto_1fr]', nav: 'hidden 2xl:flex', menuButton: '2xl:hidden', drawer: '2xl:hidden', itButton: 'hidden 2xl:inline-flex' }
+    : { bar: 'xl:grid xl:grid-cols-[1fr_auto_1fr]', nav: 'hidden xl:flex', menuButton: 'xl:hidden', drawer: 'xl:hidden', itButton: 'hidden xl:inline-flex' };
   const [mobileOpen, setMobileOpen] = useState(false);
   const activeSection = useActiveSection(NAV_LINKS.map((link) => link.href.slice(1)));
 
@@ -176,17 +176,19 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
           >
             {t('FAQs')}
           </button>
-          {SHOW_IT_PORTAL_LINKS && <a
-            href="/it-services"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent text-[#082E43] font-semibold hover:border-[#C27803] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#082E43]"
-          >
-            {t('IT Solutions')}
-          </a>}
         </nav>
 
         {/* Zone 3: Actions */}
         <div className="flex items-center gap-1 min-[400px]:gap-2 sm:gap-3 shrink-0 justify-self-end">
           <LanguageSwitch className="inline-flex sm:mr-1.5" />
+          {SHOW_IT_PORTAL_LINKS && (
+            <a
+              href="/it-services"
+              className={`${wide.itButton} items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#082E43] bg-transparent border border-[#082E43] hover:bg-[#082E43] hover:text-white rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C27803]`}
+            >
+              {t('IT Solutions')}
+            </a>
+          )}
           <button
             type="button"
             onClick={handleApplyClick}
@@ -236,14 +238,16 @@ export function Navbar({ onApplyForLoan, onOpenFaq }: NavbarProps) {
             >
               {t('FAQs')}
             </button>
-            {SHOW_IT_PORTAL_LINKS && <a
-              href="/it-services"
-              className="px-3 py-3 text-base font-semibold text-[#082E43] hover:bg-slate-50 rounded-lg border-l-4 border-transparent flex items-center gap-2"
-            >
-              {t('IT Solutions')}
-            </a>}
           </nav>
-          <div className="pt-2 border-t border-slate-100 grid gap-2">
+          <div className={`pt-2 border-t border-slate-100 grid gap-2 ${SHOW_IT_PORTAL_LINKS ? 'grid-cols-2' : ''}`}>
+            {SHOW_IT_PORTAL_LINKS && (
+              <a
+                href="/it-services"
+                className="flex items-center justify-center py-3 px-4 text-sm font-semibold text-[#082E43] border border-[#082E43] hover:bg-[#082E43] hover:text-white rounded-lg transition-colors"
+              >
+                {t('IT Solutions')}
+              </a>
+            )}
             <button
               type="button"
               onClick={handleApplyClick}

@@ -1,7 +1,7 @@
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { LOGO_SRC as logo } from '../config/images';
 import { COMPANY_CONTACT } from '../data/sibontaData';
-import { SHOW_LOAN_PLANNER } from '../config/features';
+import { SHOW_IT_PORTAL_LINKS, SHOW_LOAN_PLANNER } from '../config/features';
 import { useT } from '../i18n/LanguageContext';
 
 interface FooterProps {
@@ -147,14 +147,25 @@ export function Footer({ onOpenFaq, onApplyForLoan }: FooterProps) {
               </li>
             </ul>
 
+            <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={onApplyForLoan}
-              className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#082E43] bg-[#FFFDF7] hover:bg-[#C9DFEA] rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EAB308]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#082E43] bg-[#FFFDF7] hover:bg-[#C9DFEA] rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EAB308]"
             >
               {t('Apply for a Loan')}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
+            {SHOW_IT_PORTAL_LINKS && (
+              <a
+                href="/it-services"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#FFFDF7] border border-[#FFFDF7]/70 hover:bg-[#FFFDF7] hover:text-[#082E43] rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EAB308]"
+              >
+                {t('IT Solutions')}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            )}
+            </div>
           </div>
         </div>
 
