@@ -12,4 +12,4 @@ export const SHOW_LOAN_PLANNER = false;
  * The portal itself always works at /it-services; while this is false it is simply not linked,
  * so it can be tested privately (www.sibontafinance.com/it-services?test=1) before launch.
  */
-export const SHOW_IT_PORTAL_LINKS = false;
+export const SHOW_IT_PORTAL_LINKS = true;
