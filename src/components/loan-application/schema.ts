@@ -109,6 +109,12 @@ export const DECLARATIONS = [
   'I consent to the processing of my personal information for the purposes described above, in accordance with applicable data protection and privacy requirements. I understand that I may contact Sibonta Finance Ltd to ask questions about the handling of my information.',
 ];
 
+/** Loan terms SIBONTA may offer: BNR does not allow more than 6 months. Used by both forms. */
+export const MAX_LOAN_MONTHS = 6;
+export const PERIOD_OPTIONS = ['1 month', '2 months', '3 months', '4 months', '5 months', '6 months'];
+/** "5 months" -> 5 (0 for anything else). */
+export const periodMonths = (choice: string | undefined) => Number(/^(\d+) months?$/.exec(choice ?? '')?.[1]) || 0;
+
 export const STEPS: Step[] = [
   {
     id: 'loan',
@@ -128,7 +134,7 @@ export const STEPS: Step[] = [
             ? `Amounts up to ${formatRwf(String(QUICK_LOAN_LIMIT))} use the Quick Loan Application. Go back to the first screen to switch.`
             : undefined,
       },
-      { name: 'termMonths', label: 'Requested loan term (months)', type: 'number', required: true },
+      { name: 'termMonths', label: 'Requested loan term (months)', type: 'radio', options: PERIOD_OPTIONS, required: true, full: true, hint: 'Loans are for up to 6 months.' },
       { name: 'disbursementDate', label: 'Preferred disbursement date', type: 'date' },
       { name: 'purpose', label: 'Purpose of loan / use of funds', type: 'textarea', required: true, full: true },
       { name: 'repaymentFrequency', label: 'Repayment frequency', type: 'radio', options: ['Monthly', 'Weekly', 'Other'], required: true },
@@ -500,7 +506,7 @@ export const QUICK_STEPS: Step[] = [
         name: 'qPeriod',
         label: 'Preferred repayment period',
         type: 'radio',
-        options: ['1 month', '2 months', '3 months', '4 months', '5 months', '6 months'],
+        options: PERIOD_OPTIONS,
         required: true,
       },
       {
@@ -614,9 +620,6 @@ export function validateStep(step: Step, d: ApplicationData): Record<string, str
     if (f.validate && typeof v === 'string') {
       const customError = f.validate(v, d);
       if (customError) errors[f.name] = customError;
-    }
-    if ((f.type === 'number' || f.type === 'money') && f.name === 'termMonths' && Number(v) < 1) {
-      errors[f.name] = 'Please enter at least 1 month.';
     }
   }
   return errors;

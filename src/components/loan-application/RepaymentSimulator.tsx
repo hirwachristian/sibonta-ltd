@@ -4,24 +4,17 @@ import { MONTHLY_INTEREST_RATE } from '../../config/lending';
 import { useT } from '../../i18n/LanguageContext';
 import { trackEvent } from '../../lib/analytics';
 import { AnimatedNumber } from '../motion/Reveal';
-import { QUICK_LOAN_LIMIT, formatRwf, type ApplicationData, type FormType } from './schema';
+import { MAX_LOAN_MONTHS, QUICK_LOAN_LIMIT, formatRwf, periodMonths, type ApplicationData, type FormType } from './schema';
 
 const rwf = (n: number) => formatRwf(String(Math.round(Math.max(0, n))));
 const RATE_TEXT = (MONTHLY_INTEREST_RATE * 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-/** Quick form period choices ("1 month" … "6 months") as a number of months. */
-const quickPeriodMonths = (choice: string | undefined) => Number(/^(\d+) months?$/.exec(choice ?? '')?.[1]) || 0;
 
-/** Slider ranges for each form. The full form's ranges grow to fit whatever the applicant typed. */
-function limitsFor(formType: FormType, amount: number, months: number) {
+/** Slider ranges for each form. The full form's amount range grows to fit whatever the applicant typed. */
+function limitsFor(formType: FormType, amount: number) {
   return formType === 'quick'
-    ? { minAmount: 10_000, maxAmount: QUICK_LOAN_LIMIT, stepAmount: 10_000, maxMonths: 6 }
-    : {
-        minAmount: QUICK_LOAN_LIMIT,
-        maxAmount: Math.max(30_000_000, amount),
-        stepAmount: 100_000,
-        maxMonths: Math.max(36, months),
-      };
+    ? { minAmount: 10_000, maxAmount: QUICK_LOAN_LIMIT, stepAmount: 10_000, maxMonths: MAX_LOAN_MONTHS }
+    : { minAmount: QUICK_LOAN_LIMIT, maxAmount: Math.max(30_000_000, amount), stepAmount: 100_000, maxMonths: MAX_LOAN_MONTHS };
 }
 
 export interface ScheduleRow {
@@ -65,10 +58,10 @@ export function RepaymentSimulator({ data, formType, showAffordability }: Props)
   // Start from what the applicant put in the form; they can then try other figures here.
   const formAmount = Number(data.amount) || 0;
   const formMonths =
-    formType === 'quick' ? quickPeriodMonths(data.qPeriod as string) : Math.round(Number(data.termMonths) || 0);
+    periodMonths((formType === 'quick' ? data.qPeriod : data.termMonths) as string);
   const startAmount = formAmount || (formType === 'quick' ? 500_000 : 5_000_000);
-  const startMonths = formMonths || (formType === 'quick' ? 3 : 12);
-  const limits = limitsFor(formType, startAmount, startMonths);
+  const startMonths = formMonths || 3;
+  const limits = limitsFor(formType, startAmount);
   const clampAmount = (n: number) => Math.min(limits.maxAmount, Math.max(limits.minAmount, n));
   const clampMonths = (n: number) => Math.min(limits.maxMonths, Math.max(1, n));
 

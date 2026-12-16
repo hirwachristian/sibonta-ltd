@@ -7,6 +7,7 @@ import { RepaymentSimulator } from './RepaymentSimulator';
 import {
   FIELD_RESETS,
   INITIAL_DATA,
+  MAX_LOAN_MONTHS,
   QUICK_LOAN_LIMIT,
   formTypeFor,
   formatRwf,
@@ -34,8 +35,12 @@ function loadDraft(): ApplicationData {
     const raw = sessionStorage.getItem(DRAFT_KEY);
     if (raw) {
       const saved = { ...INITIAL_DATA, ...JSON.parse(raw) };
-      // Drafts from before the period choices changed may hold "4 to 6 months": ask again.
+      // Drafts from before the period choices changed: "4 to 6 months", or a typed number of months.
       if (saved.qPeriod === '4 to 6 months') saved.qPeriod = '';
+      if (/^\d+$/.test(saved.termMonths)) {
+        const n = Number(saved.termMonths);
+        saved.termMonths = n >= 1 && n <= MAX_LOAN_MONTHS ? (n === 1 ? '1 month' : `${n} months`) : '';
+      }
       return saved;
     }
   } catch {

@@ -220,8 +220,8 @@ export const LOAN_ESTIMATOR_PRESETS: LoanEstimatorPreset[] = [
     defaultAmount: 10000,
     stepAmount: 500,
     minMonths: 3,
-    maxMonths: 24,
-    defaultMonths: 12,
+    maxMonths: 6,
+    defaultMonths: 6,
     indicativeMonthlyRate: 0.018,
     description: 'For purchasing stock, paying suppliers, and managing SME operating expenses.',
     complianceNote:
@@ -235,8 +235,8 @@ export const LOAN_ESTIMATOR_PRESETS: LoanEstimatorPreset[] = [
     defaultAmount: 5000,
     stepAmount: 250,
     minMonths: 2,
-    maxMonths: 12,
-    defaultMonths: 6,
+    maxMonths: 6,
+    defaultMonths: 4,
     indicativeMonthlyRate: 0.016,
     description: 'Short-term recovery liquidity to stabilize operations after unexpected cash-flow pressure.',
     complianceNote:
@@ -250,8 +250,8 @@ export const LOAN_ESTIMATOR_PRESETS: LoanEstimatorPreset[] = [
     defaultAmount: 3000,
     stepAmount: 100,
     minMonths: 3,
-    maxMonths: 18,
-    defaultMonths: 9,
+    maxMonths: 6,
+    defaultMonths: 6,
     indicativeMonthlyRate: 0.019,
     description: 'For equipment investment, stock expansion, and growing small-business income.',
     complianceNote:
