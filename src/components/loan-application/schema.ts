@@ -500,7 +500,7 @@ export const QUICK_STEPS: Step[] = [
         name: 'qPeriod',
         label: 'Preferred repayment period',
         type: 'radio',
-        options: ['1 month', '2 months', '3 months', '4 to 6 months'],
+        options: ['1 month', '2 months', '3 months', '4 months', '5 months', '6 months'],
         required: true,
       },
       {

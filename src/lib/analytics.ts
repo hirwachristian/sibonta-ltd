@@ -13,6 +13,7 @@ export type SiteEvent =
   | 'Loan application started'
   | 'Loan application submitted'
   | 'Loan application failed'
+  | 'Repayment simulator opened'
   | 'Enquiry sent'
   | 'IT request sent'
   | 'IT portal opened'

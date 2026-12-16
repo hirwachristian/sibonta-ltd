@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock, FileText, Loader2, ShieldCheck, X } from 'lucide-react';
 import { LOGO_SRC as logo } from '../../config/images';
 import { FieldInput } from './FieldInput';
+import { RepaymentSimulator } from './RepaymentSimulator';
 import {
   FIELD_RESETS,
   INITIAL_DATA,
@@ -31,7 +32,12 @@ const DRAFT_KEY = 'sibonta-loan-application-draft';
 function loadDraft(): ApplicationData {
   try {
     const raw = sessionStorage.getItem(DRAFT_KEY);
-    if (raw) return { ...INITIAL_DATA, ...JSON.parse(raw) };
+    if (raw) {
+      const saved = { ...INITIAL_DATA, ...JSON.parse(raw) };
+      // Drafts from before the period choices changed may hold "4 to 6 months": ask again.
+      if (saved.qPeriod === '4 to 6 months') saved.qPeriod = '';
+      return saved;
+    }
   } catch {
     /* storage unavailable */
   }
@@ -67,6 +73,14 @@ const AMOUNT_FIELD: Field = {
   required: true,
   full: true,
   placeholder: '',
+};
+
+/** Steps that show the repayment simulator: the loan request, and the repayment plan (where it is compared with income). */
+const SIMULATOR_STEPS: Record<string, { affordability: boolean }> = {
+  loan: { affordability: false },
+  'q-loan': { affordability: false },
+  commitments: { affordability: true },
+  'q-repayment': { affordability: true },
 };
 
 const FORM_COPY: Record<'start' | FormType, { title: string; subtitle: string }> = {
@@ -434,6 +448,14 @@ export function LoanApplication({ open, onClose, initialProduct }: LoanApplicati
                           />
                         ))}
                       </div>
+
+                      {formType && SIMULATOR_STEPS[step.id] && (
+                        <RepaymentSimulator
+                          data={data}
+                          formType={formType}
+                          showAffordability={SIMULATOR_STEPS[step.id].affordability}
+                        />
+                      )}
 
                       <p className="mt-8 flex items-start gap-2 text-xs text-slate-500 leading-relaxed">
                         <ShieldCheck className="w-4 h-4 shrink-0 text-[#073035]" aria-hidden="true" />
